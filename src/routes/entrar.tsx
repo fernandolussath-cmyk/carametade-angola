@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Eye, EyeOff, Heart, Loader2, LogIn } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Heart, Loader2, LogIn, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/entrar")({
@@ -13,13 +13,25 @@ function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [sendingLink, setSendingLink] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  function getEmail() {
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      setError("Introduz um e-mail válido.");
+      return null;
+    }
+    return trimmedEmail;
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedEmail || !trimmedEmail.includes("@")) return setError("Introduz um e-mail válido.");
+    setNotice("");
+    const trimmedEmail = getEmail();
+    if (!trimmedEmail) return;
     if (!password) return setError("Introduz a tua palavra-passe.");
 
     setLoading(true);
@@ -29,13 +41,52 @@ function Login() {
     if (loginError) {
       const message = loginError.message.toLowerCase();
       if (message.includes("email not confirmed")) setError("O teu e-mail ainda não foi confirmado. Confirma-o antes de entrar.");
-      else if (message.includes("invalid login credentials")) setError("E-mail ou palavra-passe incorretos.");
+      else if (message.includes("invalid login credentials")) setError("Os dados de entrada não foram aceites. Podes redefinir a palavra-passe ou entrar pelo link enviado para o teu e-mail.");
       else setError(loginError.message);
       return;
     }
 
     if (data.session) await navigate({ to: "/feed" });
     else setError("Não foi possível iniciar a sessão. Tenta novamente.");
+  }
+
+  async function handleMagicLink() {
+    setError("");
+    setNotice("");
+    const trimmedEmail = getEmail();
+    if (!trimmedEmail) return;
+
+    setSendingLink(true);
+    const { error: linkError } = await supabase.auth.signInWithOtp({
+      email: trimmedEmail,
+      options: { shouldCreateUser: false },
+    });
+    setSendingLink(false);
+
+    if (linkError) {
+      setError(linkError.message);
+      return;
+    }
+
+    setNotice("Enviámos um link de entrada para o teu e-mail. Abre-o para entrares sem precisar da palavra-passe.");
+  }
+
+  async function handleForgotPassword() {
+    setError("");
+    setNotice("");
+    const trimmedEmail = getEmail();
+    if (!trimmedEmail) return;
+
+    setSendingLink(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmedEmail);
+    setSendingLink(false);
+
+    if (resetError) {
+      setError(resetError.message);
+      return;
+    }
+
+    setNotice("Enviámos as instruções para redefinir a tua palavra-passe para o teu e-mail.");
   }
 
   return (
@@ -52,11 +103,16 @@ function Login() {
             <p className="mt-2 text-sm leading-6 text-[#766b6f]">Entra na tua conta para continuares a conhecer pessoas e criar conexões.</p>
           </div>
           <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
-            <label className="block"><span className="mb-2 block text-sm font-bold text-[#51464a]">E-mail</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="o-teu@email.com" className="w-full rounded-2xl border border-[#ded4d7] px-4 py-3.5 text-sm outline-none focus:border-[#e94b73] focus:ring-4 focus:ring-[#e94b73]/10" disabled={loading} /></label>
-            <label className="block"><span className="mb-2 block text-sm font-bold text-[#51464a]">Palavra-passe</span><div className="relative"><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="A tua palavra-passe" className="w-full rounded-2xl border border-[#ded4d7] px-4 py-3.5 pr-12 text-sm outline-none focus:border-[#e94b73] focus:ring-4 focus:ring-[#e94b73]/10" disabled={loading} /><button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8b7e83]" aria-label={showPassword ? "Ocultar palavra-passe" : "Mostrar palavra-passe"} disabled={loading}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
+            <label className="block"><span className="mb-2 block text-sm font-bold text-[#51464a]">E-mail</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="o-teu@email.com" className="w-full rounded-2xl border border-[#ded4d7] px-4 py-3.5 text-sm outline-none focus:border-[#e94b73] focus:ring-4 focus:ring-[#e94b73]/10" disabled={loading || sendingLink} /></label>
+            <label className="block"><span className="mb-2 block text-sm font-bold text-[#51464a]">Palavra-passe</span><div className="relative"><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="A tua palavra-passe" className="w-full rounded-2xl border border-[#ded4d7] px-4 py-3.5 pr-12 text-sm outline-none focus:border-[#e94b73] focus:ring-4 focus:ring-[#e94b73]/10" disabled={loading || sendingLink} /><button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8b7e83]" aria-label={showPassword ? "Ocultar palavra-passe" : "Mostrar palavra-passe"} disabled={loading || sendingLink}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
             {error && <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700" role="alert">{error}</div>}
-            <button type="submit" disabled={loading} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e94b73] px-6 py-3.5 font-bold text-white shadow-lg shadow-[#e94b73]/20 hover:bg-[#d93d65] disabled:opacity-60">{loading ? <Loader2 size={18} className="animate-spin" /> : <LogIn size={18} />}{loading ? "A entrar..." : "Entrar"}</button>
+            {notice && <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-5 text-emerald-700" role="status">{notice}</div>}
+            <button type="submit" disabled={loading || sendingLink} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e94b73] px-6 py-3.5 font-bold text-white shadow-lg shadow-[#e94b73]/20 hover:bg-[#d93d65] disabled:opacity-60">{loading ? <Loader2 size={18} className="animate-spin" /> : <LogIn size={18} />}{loading ? "A entrar..." : "Entrar"}</button>
           </form>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={handleMagicLink} disabled={loading || sendingLink} className="inline-flex items-center justify-center gap-2 rounded-full border border-[#e7dadd] px-4 py-3 text-sm font-bold text-[#5f5257] hover:border-[#e94b73] hover:text-[#e94b73] disabled:opacity-60"><Mail size={16} /> Entrar por e-mail</button>
+            <button type="button" onClick={handleForgotPassword} disabled={loading || sendingLink} className="rounded-full border border-transparent px-4 py-3 text-sm font-bold text-[#e94b73] hover:underline disabled:opacity-60">Esqueci a palavra-passe</button>
+          </div>
           <div className="mt-7 border-t border-[#eee5e7] pt-6 text-center text-sm text-[#766b6f]">Ainda não tens uma conta? <Link to="/criar-conta" className="font-bold text-[#e94b73] hover:underline">Criar conta</Link></div>
         </section>
       </div>
