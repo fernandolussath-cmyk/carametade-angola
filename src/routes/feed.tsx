@@ -1,30 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Bell, ChevronRight, Heart, Home, Loader2, LogOut, MessageCircle, MoreHorizontal, Send, UserRound, Users } from "lucide-react";
+import { Bell, Heart, Loader2, MessageCircle, MoreHorizontal, Send, UserRound, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/feed")({ component: FeedPage });
 
-type Profile = {
-  id: string;
-  name: string;
-  avatar_url: string | null;
-  province: string;
-  municipality: string;
-};
-
-type Post = {
-  id: string;
-  author_id: string;
-  body: string;
-  post_type: string;
-  created_at: string;
-  author: Profile | null;
-};
-
+type Profile = { id: string; name: string; avatar_url: string | null; province: string; municipality: string };
+type Post = { id: string; author_id: string; body: string; post_type: string; created_at: string; author: Profile | null };
 type FeedLike = { id: string; post_id: string; user_id: string };
-type Comment = { id: string; post_id: string; author_id: string; body: string; created_at: string; author: Profile | null };
-
+type FeedComment = { id: string; post_id: string; author_id: string; body: string; created_at: string; author: Profile | null };
 type ComposerMode = "normal" | "disponivel" | "conversar" | "relacao" | "amizade";
 
 const modeLabels: Record<ComposerMode, string> = {
@@ -35,26 +19,12 @@ const modeLabels: Record<ComposerMode, string> = {
   amizade: "Procuro amizade",
 };
 
-function ageFromBirthDate(date: string) {
-  const birth = new Date(`${date}T00:00:00`);
-  const now = new Date();
-  let age = now.getFullYear() - birth.getFullYear();
-  const month = now.getMonth() - birth.getMonth();
-  if (month < 0 || (month === 0 && now.getDate() < birth.getDate())) age--;
-  return age;
-}
+function initials(name?: string | null) { return name?.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "CM"; }
+function formatDate(value: string) { return new Date(value).toLocaleString("pt-PT", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); }
 
-function initials(name?: string | null) {
-  return name?.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "CM";
-}
-
-function Avatar({ profile, size = "md" }: { profile: Profile | null | undefined; size?: "sm" | "md" | "lg" }) {
-  const classes = size === "lg" ? "h-14 w-14" : size === "sm" ? "h-8 w-8" : "h-11 w-11";
-  return profile?.avatar_url ? (
-    <img src={profile.avatar_url} alt={profile.name} className={`${classes} shrink-0 rounded-full object-cover`} />
-  ) : (
-    <div className={`${classes} flex shrink-0 items-center justify-center rounded-full bg-[#e94b73] font-black text-white ${size === "sm" ? "text-[10px]" : "text-sm"}`}>{initials(profile?.name)}</div>
-  );
+function Avatar({ profile, size = "md" }: { profile: Profile | null | undefined; size?: "sm" | "md" }) {
+  const classes = size === "sm" ? "h-8 w-8" : "h-11 w-11";
+  return profile?.avatar_url ? <img src={profile.avatar_url} alt={profile.name} className={`${classes} shrink-0 rounded-full object-cover`} /> : <div className={`${classes} flex shrink-0 items-center justify-center rounded-full bg-[#e94b73] font-black text-white ${size === "sm" ? "text-[10px]" : "text-sm"}`}>{initials(profile?.name)}</div>;
 }
 
 function FeedPage() {
@@ -62,7 +32,7 @@ function FeedPage() {
   const [me, setMe] = useState<Profile | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [likes, setLikes] = useState<FeedLike[]>([]);
-  const [comments, setComments] = useState<Comment[]>([]);
+  const [comments, setComments] = useState<FeedComment[]>([]);
   const [text, setText] = useState("");
   const [mode, setMode] = useState<ComposerMode>("normal");
   const [commentText, setCommentText] = useState<Record<string, string>>({});
@@ -75,24 +45,15 @@ function FeedPage() {
 
   async function loadFeed(userId: string) {
     const [postsResult, likesResult, commentsResult, notificationsResult] = await Promise.all([
-      supabase
-        .from("feed_posts")
-        .select("id, author_id, body, post_type, created_at, author:profiles!feed_posts_author_id_fkey(id, name, avatar_url, province, municipality)")
-        .order("created_at", { ascending: false })
-        .limit(30),
+      supabase.from("feed_posts").select("id, author_id, body, post_type, created_at, author:profiles!feed_posts_author_id_fkey(id, name, avatar_url, province, municipality)").order("created_at", { ascending: false }).limit(30),
       supabase.from("feed_likes").select("id, post_id, user_id").limit(1000),
-      supabase
-        .from("feed_comments")
-        .select("id, post_id, author_id, body, created_at, author:profiles!feed_comments_author_id_fkey(id, name, avatar_url, province, municipality)")
-        .order("created_at", { ascending: true })
-        .limit(500),
+      supabase.from("feed_comments").select("id, post_id, author_id, body, created_at, author:profiles!feed_comments_author_id_fkey(id, name, avatar_url, province, municipality)").order("created_at", { ascending: true }).limit(500),
       supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
     ]);
-
     if (postsResult.error) throw postsResult.error;
     setPosts((postsResult.data ?? []) as unknown as Post[]);
     setLikes(likesResult.data ?? []);
-    setComments((commentsResult.data ?? []) as unknown as Comment[]);
+    setComments((commentsResult.data ?? []) as unknown as FeedComment[]);
     setNotifications(notificationsResult.count ?? 0);
   }
 
@@ -105,7 +66,7 @@ function FeedPage() {
       if (!active) return;
       if (profileError) { setError("Não foi possível carregar o teu perfil."); setLoading(false); return; }
       setMe(profile as Profile);
-      try { await loadFeed(auth.user.id); } catch { if (active) setError("Não foi possível carregar o feed. Confirma se a migração do feed já foi aplicada no Supabase."); }
+      try { await loadFeed(auth.user.id); } catch { if (active) setError("O feed ainda não está ligado à base de dados. A migração do feed precisa ser aplicada no Supabase."); }
       if (active) setLoading(false);
     }
     load();
@@ -118,8 +79,11 @@ function FeedPage() {
     if (!body || posting || !me) return;
     setPosting(true); setError("");
     const { data, error: insertError } = await supabase.from("feed_posts").insert({ author_id: me.id, body, post_type: mode }).select("id, author_id, body, post_type, created_at, author:profiles!feed_posts_author_id_fkey(id, name, avatar_url, province, municipality)").single();
-    if (insertError) setError("Não foi possível publicar agora. Tenta novamente.");
-    else if (data) { setPosts((current) => [data as unknown as Post, ...current]); setText(""); setMode("normal"); }
+    if (insertError) {
+      if (insertError.code === "42P01") setError("A tabela do feed ainda não existe no Supabase. Aplica a migração do feed e tenta novamente.");
+      else if (insertError.code === "42501") setError("O Supabase bloqueou a publicação. A política de segurança do feed precisa ser aplicada.");
+      else setError(`Não foi possível publicar: ${insertError.message}`);
+    } else if (data) { setPosts((current) => [data as unknown as Post, ...current]); setText(""); setMode("normal"); }
     setPosting(false);
   }
 
@@ -143,19 +107,15 @@ function FeedPage() {
     event.preventDefault();
     const body = (commentText[postId] || "").trim();
     if (!body || !me || commenting) return;
-    setCommenting(postId);
+    setCommenting(postId); setError("");
     const { data, error: insertError } = await supabase.from("feed_comments").insert({ post_id: postId, author_id: me.id, body }).select("id, post_id, author_id, body, created_at, author:profiles!feed_comments_author_id_fkey(id, name, avatar_url, province, municipality)").single();
-    if (insertError) setError("Não foi possível publicar o comentário.");
-    else if (data) { setComments((items) => [...items, data as unknown as Comment]); setCommentText((items) => ({ ...items, [postId]: "" })); }
+    if (insertError) setError(insertError.code === "42501" ? "O Supabase bloqueou o comentário por causa das políticas de segurança." : "Não foi possível publicar o comentário.");
+    else if (data) { setComments((items) => [...items, data as unknown as FeedComment]); setCommentText((items) => ({ ...items, [postId]: "" })); }
     setCommenting(null);
   }
 
-  async function signOut() {
-    await supabase.auth.signOut();
-    await navigate({ to: "/" });
-  }
-
-  const commentMap = useMemo(() => comments.reduce<Record<string, Comment[]>>((map, item) => { (map[item.post_id] ||= []).push(item); return map; }, {}), [comments]);
+  async function signOut() { await supabase.auth.signOut(); await navigate({ to: "/" }); }
+  const commentMap = useMemo(() => comments.reduce<Record<string, FeedComment[]>>((map, item) => { (map[item.post_id] ||= []).push(item); return map; }, {}), [comments]);
 
   if (loading) return <main className="flex min-h-screen items-center justify-center bg-[#f7f5f5] text-[#e94b73]"><Loader2 className="animate-spin" size={30} /></main>;
 
@@ -175,19 +135,9 @@ function FeedPage() {
 
       <div className="mx-auto max-w-2xl px-2 sm:px-4">
         {error && <div className="mt-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</div>}
-
         <section className="mt-2 overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm sm:mt-4 sm:rounded-3xl">
-          <div className="flex items-center gap-3 px-4 pt-4">
-            <Avatar profile={me} size="md" />
-            <button type="button" onClick={() => document.getElementById("feed-composer")?.focus()} className="flex h-11 flex-1 items-center rounded-full bg-[#f4f1f1] px-4 text-left text-sm font-medium text-[#8b7e83] hover:bg-[#efebeb]">O que estás a pensar, {me?.name?.split(" ")[0]}?</button>
-          </div>
-          <div className="mt-3 border-t border-black/5 px-2 py-2">
-            <div className="grid grid-cols-3 gap-1 sm:grid-cols-5">
-              {(["disponivel", "conversar", "relacao", "amizade", "normal"] as ComposerMode[]).map((item) => (
-                <button key={item} type="button" onClick={() => setMode(item)} className={`rounded-xl px-2 py-2 text-[11px] font-bold transition ${mode === item ? "bg-[#fff0f3] text-[#e94b73]" : "text-[#756a6e] hover:bg-[#f7f4f4]"}`}>{modeLabels[item]}</button>
-              ))}
-            </div>
-          </div>
+          <div className="flex items-center gap-3 px-4 pt-4"><Avatar profile={me} /><button type="button" onClick={() => document.getElementById("feed-composer")?.focus()} className="flex h-11 flex-1 items-center rounded-full bg-[#f4f1f1] px-4 text-left text-sm font-medium text-[#8b7e83] hover:bg-[#efebeb]">O que estás a pensar, {me?.name?.split(" ")[0]}?</button></div>
+          <div className="mt-3 border-t border-black/5 px-2 py-2"><div className="grid grid-cols-3 gap-1 sm:grid-cols-5">{(["disponivel", "conversar", "relacao", "amizade", "normal"] as ComposerMode[]).map((item) => <button key={item} type="button" onClick={() => setMode(item)} className={`rounded-xl px-2 py-2 text-[11px] font-bold transition ${mode === item ? "bg-[#fff0f3] text-[#e94b73]" : "text-[#756a6e] hover:bg-[#f7f4f4]"}`}>{modeLabels[item]}</button>)}</div></div>
         </section>
 
         <form onSubmit={publish} className="mt-2 rounded-2xl border border-black/5 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-5">
@@ -197,33 +147,28 @@ function FeedPage() {
         </form>
 
         <div className="my-3 flex items-center justify-between px-1"><h2 className="text-base font-black">Publicações recentes</h2><button type="button" onClick={() => me && loadFeed(me.id)} className="text-xs font-bold text-[#e94b73]">Atualizar</button></div>
-
-        {posts.length === 0 ? (
-          <section className="rounded-2xl border border-dashed border-[#d9cdd1] bg-white p-8 text-center shadow-sm"><Heart className="mx-auto text-[#e94b73]" size={30} /><h3 className="mt-3 font-black">O feed ainda está vazio</h3><p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-[#766b6f]">Sê a primeira pessoa a partilhar algo. Uma publicação pode ser o começo de uma boa conversa.</p></section>
-        ) : posts.map((post) => {
-          const postLikes = likes.filter((like) => like.post_id === post.id);
-          const liked = postLikes.some((like) => like.user_id === me?.id);
-          const postComments = commentMap[post.id] || [];
-          const label = modeLabels[post.post_type as ComposerMode] || modeLabels.normal;
-          return (
-            <article key={post.id} className="mb-3 overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm sm:rounded-3xl">
-              <div className="flex items-start gap-3 px-4 pt-4">
-                <a href={`/perfil?user=${post.author_id}`}><Avatar profile={post.author} /></a>
-                <div className="min-w-0 flex-1"><a href={`/perfil?user=${post.author_id}`} className="block truncate text-sm font-black hover:text-[#e94b73]">{post.author?.name || "Utilizador"}</a><p className="text-xs text-[#8b7e83]">{post.author?.province} · {post.author?.municipality} · {new Date(post.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</p></div><button type="button" className="rounded-full p-2 text-[#9a8e92] hover:bg-[#f5f1f2]" aria-label="Mais opções"><MoreHorizontal size={19} /></button>
-              </div>
-              {post.post_type !== "normal" && <div className="mx-4 mt-3 inline-flex rounded-full bg-[#fff0f3] px-3 py-1 text-[11px] font-extrabold text-[#d43f64]">{label}</div>}
-              <p className="whitespace-pre-wrap px-4 pb-4 pt-3 text-[15px] leading-6">{post.body}</p>
-              <div className="flex items-center justify-between border-t border-black/5 px-4 py-2 text-xs text-[#8b7e83]"><span>{postLikes.length ? `${postLikes.length} ${postLikes.length === 1 ? "gosto" : "gostos"}` : ""}</span><span>{postComments.length ? `${postComments.length} ${postComments.length === 1 ? "comentário" : "comentários"}` : ""}</span></div>
-              <div className="grid grid-cols-2 border-t border-black/5 px-2 py-1"><button type="button" onClick={() => toggleLike(post.id)} className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold ${liked ? "text-[#e94b73]" : "text-[#6f6267] hover:bg-[#faf7f7]"}`}><Heart size={18} fill={liked ? "currentColor" : "none"} />Gostar</button><button type="button" onClick={() => setOpenComments((items) => ({ ...items, [post.id]: !items[post.id] }))} className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold text-[#6f6267] hover:bg-[#faf7f7]"><MessageCircle size={18} />Comentar</button></div>
-              {openComments[post.id] && <div className="border-t border-black/5 bg-[#fcfafb] px-4 py-3"><div className="space-y-3">{postComments.map((comment) => <div key={comment.id} className="flex gap-2"><Avatar profile={comment.author} size="sm" /><div className="min-w-0 rounded-2xl bg-white px-3 py-2"><a href={`/perfil?user=${comment.author_id}`} className="text-xs font-black hover:text-[#e94b73]">{comment.author?.name || "Utilizador"}</a><p className="text-sm leading-5">{comment.body}</p></div></div>)}</div><form onSubmit={(event) => addComment(event, post.id)} className="mt-3 flex gap-2"><input value={commentText[post.id] || ""} onChange={(e) => setCommentText((items) => ({ ...items, [post.id]: e.target.value }))} maxLength={1000} placeholder="Escreve um comentário..." className="min-w-0 flex-1 rounded-full border border-[#ded5d8] bg-white px-4 py-2.5 text-sm outline-none focus:border-[#e94b73]" /><button disabled={!commentText[post.id]?.trim() || commenting === post.id} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e94b73] text-white disabled:opacity-50" aria-label="Enviar comentário">{commenting === post.id ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}</button></form></div>}
-            </article>
-          );
+        {posts.length === 0 ? <section className="rounded-2xl border border-dashed border-[#d9cdd1] bg-white p-8 text-center shadow-sm"><Heart className="mx-auto text-[#e94b73]" size={30} /><h3 className="mt-3 font-black">O feed ainda está vazio</h3><p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-[#766b6f]">Sê a primeira pessoa a partilhar algo. Uma publicação pode ser o começo de uma boa conversa.</p></section> : posts.map((post) => {
+          const postLikes = likes.filter((like) => like.post_id === post.id); const liked = postLikes.some((like) => like.user_id === me?.id); const postComments = commentMap[post.id] || []; const label = modeLabels[post.post_type as ComposerMode] || modeLabels.normal;
+          return <article key={post.id} className="mb-3 overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm sm:rounded-3xl">
+            <div className="flex items-start gap-3 px-4 pt-4"><a href={`/perfil?user=${post.author_id}`}><Avatar profile={post.author} /></a><div className="min-w-0 flex-1"><a href={`/perfil?user=${post.author_id}`} className="block truncate text-sm font-black hover:text-[#e94b73]">{post.author?.name || "Utilizador"}</a><p className="text-xs text-[#8b7e83]">{post.author?.province} · {post.author?.municipality} · {formatDate(post.created_at)}</p></div><button type="button" className="rounded-full p-2 text-[#9a8e92] hover:bg-[#f5f1f2]" aria-label="Mais opções"><MoreHorizontal size={19} /></button></div>
+            {post.post_type !== "normal" && <div className="mx-4 mt-3 inline-flex rounded-full bg-[#fff0f3] px-3 py-1 text-[11px] font-extrabold text-[#d43f64]">{label}</div>}
+            <p className="whitespace-pre-wrap px-4 pt-3 text-[15px] leading-6 text-[#342b2f]">{post.body}</p>
+            <div className="mt-4 flex items-center justify-between border-t border-black/5 px-4 py-2.5 text-xs text-[#8b7e83]"><span>{postLikes.length} {postLikes.length === 1 ? "gosto" : "gostos"}</span><span>{postComments.length} {postComments.length === 1 ? "comentário" : "comentários"}</span></div>
+            <div className="grid grid-cols-2 border-t border-black/5 px-2 py-1"><button type="button" onClick={() => toggleLike(post.id)} className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold ${liked ? "text-[#e94b73]" : "text-[#766b6f] hover:bg-[#faf7f7]"}`}><Heart size={19} fill={liked ? "currentColor" : "none"} /> Gostar</button><button type="button" onClick={() => setOpenComments((items) => ({ ...items, [post.id]: !items[post.id] }))} className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold text-[#766b6f] hover:bg-[#faf7f7]"><MessageCircle size={19} /> Comentar</button></div>
+            {openComments[post.id] && <div className="border-t border-black/5 bg-[#fcfafb] px-4 py-3"><div className="space-y-3">{postComments.map((comment) => <div key={comment.id} className="flex gap-2"><Avatar profile={comment.author} size="sm" /><div className="rounded-2xl bg-white px-3 py-2"><p className="text-xs font-black">{comment.author?.name || "Utilizador"}</p><p className="mt-0.5 text-sm leading-5">{comment.body}</p></div></div>)}</div><form onSubmit={(event) => addComment(event, post.id)} className="mt-3 flex gap-2"><input value={commentText[post.id] || ""} onChange={(event) => setCommentText((items) => ({ ...items, [post.id]: event.target.value }))} maxLength={1000} placeholder="Escreve um comentário..." className="min-w-0 flex-1 rounded-full border border-[#ddd3d6] bg-white px-4 py-2.5 text-sm outline-none focus:border-[#e94b73]" /><button disabled={!commentText[post.id]?.trim() || commenting === post.id} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e94b73] text-white disabled:opacity-50" aria-label="Enviar comentário"><Send size={16} /></button></form></div>}
+          </article>;
         })}
       </div>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-black/5 bg-white/95 px-2 py-2 backdrop-blur sm:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-5"><Link to="/feed" className="flex flex-col items-center gap-1 py-1 text-[#e94b73]"><Home size={20} fill="currentColor" /><span className="text-[10px] font-bold">Feed</span></Link><Link to="/app#descobrir" className="flex flex-col items-center gap-1 py-1 text-[#766b6f]"><Users size={20} /><span className="text-[10px] font-bold">Descobrir</span></Link><Link to="/app#matches" className="flex flex-col items-center gap-1 py-1 text-[#766b6f]"><Heart size={20} /><span className="text-[10px] font-bold">Matches</span></Link><Link to="/app#mensagens" className="flex flex-col items-center gap-1 py-1 text-[#766b6f]"><MessageCircle size={20} /><span className="text-[10px] font-bold">Mensagens</span></Link><Link to="/perfil" className="flex flex-col items-center gap-1 py-1 text-[#766b6f]"><UserRound size={20} /><span className="text-[10px] font-bold">Perfil</span></Link></div>
-      </nav>
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-black/5 bg-white/95 px-2 py-2 backdrop-blur sm:hidden"><div className="mx-auto grid max-w-md grid-cols-5">
+        <Link to="/feed" className="flex flex-col items-center gap-1 py-1 text-[#e94b73]"><Heart size={20} fill="currentColor" /><span className="text-[10px] font-bold">Feed</span></Link>
+        <Link to="/app#descobrir" className="flex flex-col items-center gap-1 py-1 text-[#766b6f]"><Users size={20} /><span className="text-[10px] font-bold">Descobrir</span></Link>
+        <Link to="/feed" className="flex flex-col items-center gap-1 py-1 text-[#e94b73]"><Heart size={22} fill="currentColor" /><span className="text-[10px] font-black">Início</span></Link>
+        <Link to="/app#mensagens" className="flex flex-col items-center gap-1 py-1 text-[#766b6f]"><MessageCircle size={20} /><span className="text-[10px] font-bold">Mensagens</span></Link>
+        <Link to="/perfil" className="flex flex-col items-center gap-1 py-1 text-[#766b6f]"><UserRound size={20} /><span className="text-[10px] font-bold">Perfil</span></Link>
+      </div></nav>
+
+      <div className="hidden sm:flex justify-center py-5"><button type="button" onClick={signOut} className="text-sm font-bold text-[#8b7e83] hover:text-[#e94b73]">Sair da conta</button></div>
     </main>
   );
 }
