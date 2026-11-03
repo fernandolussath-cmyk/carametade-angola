@@ -11,19 +11,46 @@ const initials=(n:string)=>n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpper
 function ProfilePage(){
  const navigate=useNavigate();const {user:requestedId}=Route.useSearch();const [profile,setProfile]=useState<Profile|null>(null);const [loading,setLoading]=useState(true);const [saving,setSaving]=useState(false);const [uploading,setUploading]=useState<"avatar"|"cover"|null>(null);const [message,setMessage]=useState("");const [error,setError]=useState("");const [own,setOwn]=useState(true);const [stats,setStats]=useState({matches:0,messages:0,notifications:0});
  useEffect(()=>{let active=true;(async()=>{const {data:auth}=await supabase.auth.getUser();if(!auth.user){await navigate({to:"/entrar"});return;}const id=requestedId||auth.user.id;setOwn(id===auth.user.id);
-  // Keep the profile page compatible with databases where the optional cover migration has not reached Supabase yet.
-  // The core profile query must never fail just because cover_url is missing remotely.
   const {data:base,error:e}=await supabase.from("profiles").select("id,name,birth_date,gender,province,municipality,bio,interests,looking_for,avatar_url").eq("id",id).single();
   if(!active)return;
   if(e||!base){setError("Não foi possível carregar este perfil.");setLoading(false);return;}
   let loadedProfile:Profile={...(base as Omit<Profile,"cover_url">),cover_url:null};
   const {data:coverData}=await supabase.from("profiles").select("cover_url").eq("id",id).maybeSingle();
-  if(coverData&&typeof coverData.cover_url==="string")loadedProfile={...loadedProfile,cover_url:coverData.cover_url};
+  if(coverData&&typeof coverData.cover_url==="string"&&coverData.cover_url)loadedProfile={...loadedProfile,cover_url:coverData.cover_url};
+  if(!loadedProfile.cover_url){
+    const {data:photoCover}=await supabase.from("photos").select("url").eq("profile_id",id).eq("position",-1).maybeSingle();
+    if(photoCover?.url)loadedProfile={...loadedProfile,cover_url:photoCover.url};
+  }
   setProfile(loadedProfile);
   if(id===auth.user.id){const [m,c,n]=await Promise.all([supabase.from("matches").select("id",{count:"exact",head:true}).or(`user_a.eq.${id},user_b.eq.${id}`),supabase.from("conversations").select("id",{count:"exact",head:true}).or(`user_a.eq.${id},user_b.eq.${id}`),supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",id).is("read_at",null)]);if(active)setStats({matches:m.count??0,messages:c.count??0,notifications:n.count??0});}
   setLoading(false);
  })();return()=>{active=false}},[navigate,requestedId]);
- async function upload(kind:"avatar"|"cover",file:File|null){if(!file||!profile||!own)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setError("Escolhe uma imagem JPG, PNG ou WEBP.");return;}if(file.size>5*1024*1024){setError("A imagem deve ter no máximo 5 MB.");return;}setUploading(kind);setError("");setMessage("");const path=`${profile.id}/${kind}`;const {error:e}=await supabase.storage.from("profile-media").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});if(e){setError(`Não foi possível atualizar a ${kind==="avatar"?"foto de perfil":"foto de capa"}. ${e.message}`);setUploading(null);return;}const {data}=supabase.storage.from("profile-media").getPublicUrl(path);const url=`${data.publicUrl}?v=${Date.now()}`;const field=kind==="avatar"?"avatar_url":"cover_url";const {error:dbError}=await supabase.from("profiles").update({[field]:url}).eq("id",profile.id);if(dbError)setError("A imagem foi enviada, mas não foi possível guardar a alteração no perfil.");else{setProfile({...profile,[field]:url} as Profile);setMessage(kind==="avatar"?"Foto de perfil atualizada.":"Foto de capa atualizada.");}setUploading(null);}
+ async function upload(kind:"avatar"|"cover",file:File|null){
+  if(!file||!profile||!own)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setError("Escolhe uma imagem JPG, PNG ou WEBP.");return;}if(file.size>5*1024*1024){setError("A imagem deve ter no máximo 5 MB.");return;}
+  setUploading(kind);setError("");setMessage("");const path=`${profile.id}/${kind}`;const {error:e}=await supabase.storage.from("profile-media").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+  if(e){setError(`Não foi possível atualizar a ${kind==="avatar"?"foto de perfil":"foto de capa"}. ${e.message}`);setUploading(null);return;}
+  const {data}=supabase.storage.from("profile-media").getPublicUrl(path);const url=`${data.publicUrl}?v=${Date.now()}`;
+  if(kind==="avatar"){
+    const {error:dbError}=await supabase.from("profiles").update({avatar_url:url}).eq("id",profile.id);
+    if(dbError)setError("A imagem foi enviada, mas não foi possível guardar a alteração no perfil.");
+    else{setProfile({...profile,avatar_url:url});setMessage("Foto de perfil atualizada.");}
+  }else{
+    // Prefer the dedicated cover_url column. If the live database is an older
+    // Carametade schema without that column, transparently use photos.position=-1
+    // as a backwards-compatible cover record instead of failing after upload.
+    const {error:coverError}=await supabase.from("profiles").update({cover_url:url}).eq("id",profile.id);
+    if(!coverError){setProfile({...profile,cover_url:url});setMessage("Foto de capa atualizada.");}
+    else{
+      const {data:existingCover}=await supabase.from("photos").select("id").eq("profile_id",profile.id).eq("position",-1).maybeSingle();
+      let fallbackError=null;
+      if(existingCover?.id){const {error}=await supabase.from("photos").update({url,position:-1}).eq("id",existingCover.id).eq("profile_id",profile.id);fallbackError=error;}
+      else{const {error}=await supabase.from("photos").insert({profile_id:profile.id,url,position:-1});fallbackError=error;}
+      if(fallbackError)setError("A imagem foi enviada, mas não foi possível guardar a foto de capa. Tenta novamente.");
+      else{setProfile({...profile,cover_url:url});setMessage("Foto de capa atualizada.");}
+    }
+  }
+  setUploading(null);
+ }
  async function save(e:React.FormEvent){e.preventDefault();if(!profile||!own)return;setSaving(true);setError("");setMessage("");const {data:auth}=await supabase.auth.getUser();if(!auth.user){await navigate({to:"/entrar"});return;}const {error:e2}=await supabase.from("profiles").update({name:profile.name.trim(),province:profile.province.trim(),municipality:profile.municipality.trim(),bio:profile.bio?.trim()||null,interests:profile.interests||[],looking_for:profile.looking_for||null}).eq("id",auth.user.id);if(e2)setError("Não foi possível guardar as alterações. Tenta novamente.");else setMessage("Perfil atualizado com sucesso.");setSaving(false);}
  if(loading)return <main className="flex min-h-screen items-center justify-center bg-[#fffaf8] text-[#e94b73]"><Loader2 className="animate-spin" size={30}/></main>;
  if(!profile)return <main className="flex min-h-screen items-center justify-center bg-[#fffaf8] p-6"><p className="text-sm text-red-600">{error||"Perfil não encontrado."}</p></main>;
