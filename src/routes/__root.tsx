@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type MouseEvent, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -69,7 +69,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  function handleBodyClick(event: React.MouseEvent<HTMLBodyElement>) {
+  function handleBodyClick(event: MouseEvent<HTMLBodyElement>) {
     const button = (event.target as HTMLElement).closest("button");
     const label = button?.textContent?.replace(/\s+/g, " ").trim();
 
