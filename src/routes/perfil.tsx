@@ -5,7 +5,15 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/perfil")({ component: ProfilePage });
 
-type Profile = { name: string; birth_date: string; gender: string; province: string; municipality: string; bio: string | null; interests: string[] | null; looking_for: string | null; avatar_url: string | null };
+type Profile = { id: string; name: string; birth_date: string; gender: string; province: string; municipality: string; bio: string | null; interests: string[] | null; looking_for: string | null; avatar_url: string | null };
+
+const lookingForLabels: Record<string, string> = {
+  relacao_seriosa: "Relacionamento sério",
+  amizade: "Amizade",
+  conviver: "Conhecer alguém",
+  algo_informal: "Algo informal",
+  nao_sei: "Ainda não sei",
+};
 
 function ProfilePage() {
   const navigate = useNavigate();
@@ -14,15 +22,19 @@ function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [isOwnProfile, setIsOwnProfile] = useState(true);
 
   useEffect(() => {
     let active = true;
     async function load() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) { await navigate({ to: "/entrar" }); return; }
-      const { data, error: profileError } = await supabase.from("profiles").select("name, birth_date, gender, province, municipality, bio, interests, looking_for, avatar_url").eq("id", auth.user.id).single();
+      const requestedId = new URLSearchParams(window.location.search).get("user");
+      const profileId = requestedId || auth.user.id;
+      setIsOwnProfile(profileId === auth.user.id);
+      const { data, error: profileError } = await supabase.from("profiles").select("id, name, birth_date, gender, province, municipality, bio, interests, looking_for, avatar_url").eq("id", profileId).single();
       if (!active) return;
-      if (profileError) setError("Não foi possível carregar o teu perfil."); else setProfile(data as Profile);
+      if (profileError) setError("Não foi possível carregar este perfil."); else setProfile(data as Profile);
       setLoading(false);
     }
     load();
@@ -44,10 +56,21 @@ function ProfilePage() {
   if (!profile) return <main className="flex min-h-screen items-center justify-center bg-[#fffaf8] p-6"><p className="text-sm text-red-600">{error || "Perfil não encontrado."}</p></main>;
 
   const initials = profile.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+  const age = profile.birth_date ? (() => { const d = new Date(`${profile.birth_date}T00:00:00`); const now = new Date(); let a = now.getFullYear() - d.getFullYear(); const m = now.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && now.getDate() < d.getDate())) a--; return a; })() : null;
+
+  if (!isOwnProfile) return (
+    <main className="min-h-screen bg-[#fffaf8] pb-8 text-[#251d20]">
+      <header className="sticky top-0 z-30 border-b border-[#eadfe2] bg-white/95 backdrop-blur"><div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-4"><Link to="/feed" className="rounded-full p-2 text-[#6f6267] hover:bg-[#fff0f3]" aria-label="Voltar"><ArrowLeft size={21} /></Link><div className="flex items-center gap-2 font-black text-[#e94b73]"><Heart size={20} fill="currentColor" /> Carametade</div><span className="w-9" /></div></header>
+      <div className="mx-auto max-w-2xl px-3 py-4 sm:px-4 sm:py-6">
+        <section className="overflow-hidden rounded-3xl border border-[#eadfe2] bg-white shadow-sm"><div className="h-28 bg-gradient-to-r from-[#ffd6df] via-[#ffe9bd] to-[#e7d8ee]" /><div className="-mt-14 px-5 pb-6"><div className="flex items-end gap-4">{profile.avatar_url ? <img src={profile.avatar_url} alt={profile.name} className="h-28 w-28 rounded-full border-4 border-white object-cover shadow-md" /> : <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-[#e94b73] text-3xl font-black text-white shadow-md">{initials}</div>}</div><h1 className="mt-4 text-2xl font-black">{profile.name}{age !== null ? `, ${age}` : ""}</h1><p className="mt-1 text-sm text-[#766b6f]">{profile.province} · {profile.municipality}</p>{profile.looking_for && <span className="mt-3 inline-flex rounded-full bg-[#fff0f3] px-3 py-1.5 text-xs font-extrabold text-[#d43f64]">{lookingForLabels[profile.looking_for] || profile.looking_for}</span>}</div></section>
+        <section className="mt-3 rounded-3xl border border-[#eadfe2] bg-white p-5 shadow-sm"><h2 className="font-black">Sobre {profile.name.split(" ")[0]}</h2><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#5f5559]">{profile.bio || "Esta pessoa ainda não adicionou uma descrição."}</p>{profile.interests?.length ? <><h2 className="mt-6 font-black">Interesses</h2><div className="mt-3 flex flex-wrap gap-2">{profile.interests.map((interest) => <span key={interest} className="rounded-full bg-[#f6f2f3] px-3 py-1.5 text-xs font-bold text-[#665b5f]">{interest}</span>)}</div></> : null}</section>
+      </div>
+    </main>
+  );
 
   return (
     <main className="min-h-screen bg-[#fffaf8] pb-24 text-[#251d20]">
-      <header className="sticky top-0 z-30 border-b border-[#eadfe2] bg-white/95 backdrop-blur"><div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4"><Link to="/app" className="rounded-full p-2 text-[#6f6267] hover:bg-[#fff0f3]" aria-label="Voltar"><ArrowLeft size={21} /></Link><div className="flex items-center gap-2 font-black text-[#e94b73]"><Heart size={20} fill="currentColor" /> Carametade</div><span className="w-9" /></div></header>
+      <header className="sticky top-0 z-30 border-b border-[#eadfe2] bg-white/95 backdrop-blur"><div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4"><Link to="/feed" className="rounded-full p-2 text-[#6f6267] hover:bg-[#fff0f3]" aria-label="Voltar"><ArrowLeft size={21} /></Link><div className="flex items-center gap-2 font-black text-[#e94b73]"><Heart size={20} fill="currentColor" /> Carametade</div><span className="w-9" /></div></header>
       <div className="mx-auto max-w-3xl px-4 py-6">
         <section className="overflow-hidden rounded-[28px] border border-[#eadfe2] bg-white shadow-sm"><div className="h-24 bg-gradient-to-r from-[#ffd6df] via-[#ffe9bd] to-[#e7d8ee]" /><div className="-mt-12 px-6 pb-6"><div className="flex items-end justify-between gap-4">{profile.avatar_url ? <img src={profile.avatar_url} alt={profile.name} className="h-24 w-24 rounded-full border-4 border-white object-cover shadow-md" /> : <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-[#e94b73] text-2xl font-black text-white shadow-md">{initials}</div>}<button type="button" className="flex items-center gap-2 rounded-full border border-[#eadfe2] bg-white px-4 py-2 text-sm font-bold text-[#5c5054]"><Camera size={16} /> Foto</button></div><h1 className="mt-4 text-2xl font-black">{profile.name}</h1><p className="mt-1 text-sm text-[#766b6f]">{profile.province} · {profile.municipality}</p></div></section>
         <form onSubmit={saveProfile} className="mt-5 space-y-5"><section className="rounded-[24px] border border-[#eadfe2] bg-white p-5 shadow-sm"><div className="flex items-center gap-3"><UserRound size={20} className="text-[#e94b73]" /><div><h2 className="font-black">As minhas informações</h2><p className="text-xs text-[#8b7e83]">Mantém os teus dados atualizados.</p></div></div><div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -59,7 +82,7 @@ function ProfilePage() {
           {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}{message && <p className="flex items-center gap-2 rounded-2xl bg-green-50 px-4 py-3 text-sm font-medium text-green-700"><Check size={17} /> {message}</p>}<button disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#e94b73] px-5 py-3.5 font-black text-white shadow-lg shadow-[#e94b73]/20 disabled:opacity-60"><Save size={18} /> {saving ? "A guardar..." : "Guardar alterações"}</button>
         </form>
       </div>
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#eadfe2] bg-white/95 px-3 py-2 backdrop-blur sm:hidden"><div className="mx-auto flex max-w-md items-center justify-around"><Link to="/app" className="flex flex-col items-center gap-1 px-4 py-1 text-xs font-bold text-[#766b6f]"><Heart size={20} />Início</Link><Link to="/perfil" className="flex flex-col items-center gap-1 px-4 py-1 text-xs font-bold text-[#e94b73]"><UserRound size={20} />Perfil</Link></div></nav>
+      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#eadfe2] bg-white/95 px-3 py-2 backdrop-blur sm:hidden"><div className="mx-auto flex max-w-md items-center justify-around"><Link to="/feed" className="flex flex-col items-center gap-1 px-4 py-1 text-xs font-bold text-[#766b6f]"><Heart size={20} />Feed</Link><Link to="/perfil" className="flex flex-col items-center gap-1 px-4 py-1 text-xs font-bold text-[#e94b73]"><UserRound size={20} />Perfil</Link></div></nav>
     </main>
   );
 }
