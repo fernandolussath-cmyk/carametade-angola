@@ -7,8 +7,9 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  type ReactNode,
 } from "@tanstack/react-router";
-import { useEffect, type MouseEvent, type ReactNode } from "react";
+import { useEffect } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -37,7 +38,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <p className="mt-2 text-sm text-muted-foreground">Ocorreu um erro. Tenta atualizar ou voltar ao início.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button onClick={() => { router.invalidate(); reset(); }} className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">Tentar novamente</button>
-          <a href="/" className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">Início</a>
+          <Link to="/" className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">Início</Link>
         </div>
       </div>
     </div>
@@ -69,21 +70,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  function handleBodyClick(event: MouseEvent<HTMLBodyElement>) {
-    const button = (event.target as HTMLElement).closest("button");
-    const label = button?.textContent?.replace(/\s+/g, " ").trim();
-
-    if (label === "Criar conta" || label === "Começar agora") {
-      window.location.assign("/criar-conta");
-      return;
-    }
-
-    if (label === "Entrar") {
-      window.location.assign("/entrar");
-    }
-  }
-
-  return <html lang="pt"><head><HeadContent /></head><body onClick={handleBodyClick}>{children}<Scripts /></body></html>;
+  return <html lang="pt"><head><HeadContent /></head><body>{children}<Scripts /></body></html>;
 }
 
 function RootComponent() {
