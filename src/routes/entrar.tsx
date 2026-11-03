@@ -34,7 +34,7 @@ function Login() {
       return;
     }
 
-    if (data.session) await navigate({ to: "/app" });
+    if (data.session) await navigate({ to: "/feed" });
     else setError("Não foi possível iniciar a sessão. Tenta novamente.");
   }
 
