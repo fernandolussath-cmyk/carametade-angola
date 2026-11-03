@@ -8,23 +8,27 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CriarContaRouteImport } from './routes/criar-conta'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as PerfilRouteImport } from './routes/perfil'
 
 const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
 const CriarContaRoute = CriarContaRouteImport.update({ id: '/criar-conta', path: '/criar-conta', getParentRoute: () => rootRouteImport } as any)
 const EntrarRoute = EntrarRouteImport.update({ id: '/entrar', path: '/entrar', getParentRoute: () => rootRouteImport } as any)
 const AppRoute = AppRouteImport.update({ id: '/app', path: '/app', getParentRoute: () => rootRouteImport } as any)
+const PerfilRoute = PerfilRouteImport.update({ id: '/perfil', path: '/perfil', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/criar-conta': typeof CriarContaRoute
   '/entrar': typeof EntrarRoute
   '/app': typeof AppRoute
+  '/perfil': typeof PerfilRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/criar-conta': typeof CriarContaRoute
   '/entrar': typeof EntrarRoute
   '/app': typeof AppRoute
+  '/perfil': typeof PerfilRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -32,13 +36,14 @@ export interface FileRoutesById {
   '/criar-conta': typeof CriarContaRoute
   '/entrar': typeof EntrarRoute
   '/app': typeof AppRoute
+  '/perfil': typeof PerfilRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/criar-conta' | '/entrar' | '/app'
+  fullPaths: '/' | '/criar-conta' | '/entrar' | '/app' | '/perfil'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/criar-conta' | '/entrar' | '/app'
-  id: '__root__' | '/' | '/criar-conta' | '/entrar' | '/app'
+  to: '/' | '/criar-conta' | '/entrar' | '/app' | '/perfil'
+  id: '__root__' | '/' | '/criar-conta' | '/entrar' | '/app' | '/perfil'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -46,6 +51,7 @@ export interface RootRouteChildren {
   CriarContaRoute: typeof CriarContaRoute
   EntrarRoute: typeof EntrarRoute
   AppRoute: typeof AppRoute
+  PerfilRoute: typeof PerfilRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -54,10 +60,11 @@ declare module '@tanstack/react-router' {
     '/criar-conta': { id: '/criar-conta'; path: '/criar-conta'; fullPath: '/criar-conta'; preLoaderRoute: typeof CriarContaRouteImport; parentRoute: typeof rootRouteImport }
     '/entrar': { id: '/entrar'; path: '/entrar'; fullPath: '/entrar'; preLoaderRoute: typeof EntrarRouteImport; parentRoute: typeof rootRouteImport }
     '/app': { id: '/app'; path: '/app'; fullPath: '/app'; preLoaderRoute: typeof AppRouteImport; parentRoute: typeof rootRouteImport }
+    '/perfil': { id: '/perfil'; path: '/perfil'; fullPath: '/perfil'; preLoaderRoute: typeof PerfilRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = { IndexRoute, CriarContaRoute, EntrarRoute, AppRoute }
+const rootRouteChildren: RootRouteChildren = { IndexRoute, CriarContaRoute, EntrarRoute, AppRoute, PerfilRoute }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
