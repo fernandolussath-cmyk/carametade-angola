@@ -1,0 +1,138 @@
+import { useState, type FormEvent } from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Eye, EyeOff, Heart, Loader2, LogIn } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/entrar")({
+  component: Login,
+});
+
+function Login() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      setError("Introduz um e-mail válido.");
+      return;
+    }
+    if (!password) {
+      setError("Introduz a tua palavra-passe.");
+      return;
+    }
+
+    setLoading(true);
+    const { data, error: loginError } = await supabase.auth.signInWithPassword({
+      email: trimmedEmail,
+      password,
+    });
+    setLoading(false);
+
+    if (loginError) {
+      const message = loginError.message.toLowerCase();
+      if (message.includes("email not confirmed")) {
+        setError("O teu e-mail ainda não foi confirmado. Confirma-o antes de entrar.");
+      } else if (message.includes("invalid login credentials")) {
+        setError("E-mail ou palavra-passe incorretos.");
+      } else {
+        setError(loginError.message);
+      }
+      return;
+    }
+
+    if (data.session) {
+      setSuccess("Entrada efetuada com sucesso.");
+      await navigate({ to: "/" });
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-[#fffaf8] px-4 py-8 text-[#251d20] sm:px-6">
+      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md items-center justify-center">
+        <section className="w-full rounded-[30px] border border-[#eadfe2] bg-white p-6 shadow-[0_20px_70px_rgba(81,50,60,0.10)] sm:p-8">
+          <div className="mb-8 flex items-center justify-between">
+            <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#6c5f64] transition hover:text-[#e94b73]">
+              <ArrowLeft size={17} /> Voltar
+            </Link>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e94b73] text-white">
+              <Heart size={19} fill="currentColor" />
+            </span>
+          </div>
+
+          <div>
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#fff0f3] px-3 py-1.5 text-xs font-bold text-[#c83d60]">
+              <LogIn size={14} /> Carametade
+            </div>
+            <h1 className="text-3xl font-black tracking-tight">Bem-vindo de volta.</h1>
+            <p className="mt-2 text-sm leading-6 text-[#766b6f]">Entra na tua conta para continuares a conhecer pessoas e criar conexões.</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold text-[#51464a]">E-mail</span>
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                placeholder="o-teu@email.com"
+                className="w-full rounded-2xl border border-[#ded4d7] bg-white px-4 py-3.5 text-sm outline-none transition placeholder:text-[#a99da1] focus:border-[#e94b73] focus:ring-4 focus:ring-[#e94b73]/10"
+                disabled={loading}
+              />
+            </label>
+
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold text-[#51464a]">Palavra-passe</span>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                  placeholder="A tua palavra-passe"
+                  className="w-full rounded-2xl border border-[#ded4d7] bg-white px-4 py-3.5 pr-12 text-sm outline-none transition placeholder:text-[#a99da1] focus:border-[#e94b73] focus:ring-4 focus:ring-[#e94b73]/10"
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8b7e83] transition hover:bg-[#fff0f3] hover:text-[#e94b73]"
+                  aria-label={showPassword ? "Ocultar palavra-passe" : "Mostrar palavra-passe"}
+                  disabled={loading}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </label>
+
+            {error && <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700" role="alert">{error}</div>}
+            {success && <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-5 text-emerald-700" role="status">{success}</div>}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#e94b73] px-6 py-3.5 font-bold text-white shadow-lg shadow-[#e94b73]/20 transition hover:bg-[#d93d65] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? <Loader2 size={18} className="animate-spin" /> : <LogIn size={18} />}
+              {loading ? "A entrar..." : "Entrar"}
+            </button>
+          </form>
+
+          <div className="mt-7 border-t border-[#eee5e7] pt-6 text-center text-sm text-[#766b6f]">
+            Ainda não tens uma conta? <Link to="/criar-conta" className="font-bold text-[#e94b73] hover:underline">Criar conta</Link>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
