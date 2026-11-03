@@ -69,7 +69,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  return <html lang="pt"><head><HeadContent /></head><body>{children}<Scripts /></body></html>;
+  function handleBodyClick(event: React.MouseEvent<HTMLBodyElement>) {
+    const button = (event.target as HTMLElement).closest("button");
+    const label = button?.textContent?.replace(/\s+/g, " ").trim();
+
+    if (label === "Criar conta" || label === "Começar agora") {
+      window.location.assign("/criar-conta");
+    }
+  }
+
+  return <html lang="pt"><head><HeadContent /></head><body onClick={handleBodyClick}>{children}<Scripts /></body></html>;
 }
 
 function RootComponent() {
