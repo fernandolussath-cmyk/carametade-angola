@@ -3,59 +3,33 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
 
+// Carametade has one authoritative backend: the Biblioteca Supabase project.
+// Do not let hosting-specific VITE_/process environment variables silently
+// redirect the production app to another Supabase project.
 const CARAMETADE_SUPABASE_URL = 'https://dzoespmocecwljecbdgx.supabase.co';
 const CARAMETADE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nMq5XISa5X_kLiUnX9hAdA_pZzWNkCh';
 
-function isNewSupabaseApiKey(value: string): boolean {
-  return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_');
-}
-
-function serverSupabaseUrl(publicUrl: string, supabaseKey: string): string | undefined {
-  if (typeof window !== 'undefined' || typeof process === 'undefined') return undefined;
-  const serverUrl = process.env['SUPABASE_URL']?.replace(/\/+$/, '');
-  if (!serverUrl || serverUrl === publicUrl || process.env['SUPABASE_PUBLISHABLE_KEY'] !== supabaseKey) return undefined;
-  return serverUrl;
-}
-
-function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof fetch {
-  const publicUrl = supabaseUrl.replace(/\/+$/, '');
-  const serverUrl = serverSupabaseUrl(publicUrl, supabaseKey);
-  return (input, init) => {
-    const headers = new Headers(
-      typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined,
-    );
-
-    if (init?.headers) {
-      new Headers(init.headers).forEach((value, key) => headers.set(key, value));
-    }
-
-    if (isNewSupabaseApiKey(supabaseKey) && headers.get('Authorization') === `Bearer ${supabaseKey}`) {
-      headers.delete('Authorization');
-    }
-
-    headers.set('apikey', supabaseKey);
-    if (serverUrl) {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (url.startsWith(`${publicUrl}/`)) {
-        const target = serverUrl + url.slice(publicUrl.length);
-        const request = typeof input === 'string' || input instanceof URL ? target : new Request(target, input);
-        return fetch(request, { ...init, headers });
-      }
-    }
-    return fetch(input, { ...init, headers });
-  };
-}
-
 function createSupabaseClient() {
-  const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'] || CARAMETADE_SUPABASE_URL;
-  const SUPABASE_PUBLISHABLE_KEY =
-    import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] ||
-    process.env['SUPABASE_PUBLISHABLE_KEY'] ||
-    CARAMETADE_SUPABASE_PUBLISHABLE_KEY;
-
-  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  return createClient<Database>(CARAMETADE_SUPABASE_URL, CARAMETADE_SUPABASE_PUBLISHABLE_KEY, {
     global: {
-      fetch: createSupabaseFetch(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY),
+      fetch: (input, init) => {
+        const headers = new Headers(
+          typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined,
+        );
+
+        if (init?.headers) {
+          new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+        }
+
+        // The publishable key is supplied through the apikey header. Avoid
+        // sending it as an Authorization bearer token with the modern key format.
+        if (headers.get('Authorization') === `Bearer ${CARAMETADE_SUPABASE_PUBLISHABLE_KEY}`) {
+          headers.delete('Authorization');
+        }
+        headers.set('apikey', CARAMETADE_SUPABASE_PUBLISHABLE_KEY);
+
+        return fetch(input, { ...init, headers });
+      },
     },
     auth: {
       storage: brokeredPreviewStorage(),
