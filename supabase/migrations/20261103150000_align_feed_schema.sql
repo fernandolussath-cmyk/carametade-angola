@@ -9,8 +9,29 @@ alter table public.feed_posts alter column post_type set default 'normal';
 alter table public.feed_posts drop constraint if exists feed_posts_post_type_check;
 alter table public.feed_posts add constraint feed_posts_post_type_check check (post_type in ('normal','disponivel','conversar','relacao','amizade'));
 
-alter table public.feed_posts rename column content to body;
-alter table public.feed_comments rename column content to body;
+-- Only rename legacy columns. Fresh installations already have body.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'feed_posts' and column_name = 'content'
+  ) and not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'feed_posts' and column_name = 'body'
+  ) then
+    alter table public.feed_posts rename column content to body;
+  end if;
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'feed_comments' and column_name = 'content'
+  ) and not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'feed_comments' and column_name = 'body'
+  ) then
+    alter table public.feed_comments rename column content to body;
+  end if;
+end $$;
+
 alter table public.feed_comments add column if not exists updated_at timestamptz not null default now();
 
 alter table public.feed_likes add column if not exists id uuid default gen_random_uuid();
