@@ -75,6 +75,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
     if (label === "Criar conta" || label === "Começar agora") {
       window.location.assign("/criar-conta");
+      return;
+    }
+
+    if (label === "Entrar") {
+      window.location.assign("/entrar");
     }
   }
 
