@@ -10,6 +10,10 @@ import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as FeedRouteImport } from './routes/feed'
+import { Route as AmigosRouteImport } from './routes/amigos'
+import { Route as MensagensRouteImport } from './routes/mensagens'
+import { Route as NotificacoesRouteImport } from './routes/notificacoes'
+import { Route as DescobrirRouteImport } from './routes/descobrir'
 
 const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
 const CriarContaRoute = CriarContaRouteImport.update({ id: '/criar-conta', path: '/criar-conta', getParentRoute: () => rootRouteImport } as any)
@@ -17,6 +21,10 @@ const EntrarRoute = EntrarRouteImport.update({ id: '/entrar', path: '/entrar', g
 const AppRoute = AppRouteImport.update({ id: '/app', path: '/app', getParentRoute: () => rootRouteImport } as any)
 const PerfilRoute = PerfilRouteImport.update({ id: '/perfil', path: '/perfil', getParentRoute: () => rootRouteImport } as any)
 const FeedRoute = FeedRouteImport.update({ id: '/feed', path: '/feed', getParentRoute: () => rootRouteImport } as any)
+const AmigosRoute = AmigosRouteImport.update({ id: '/amigos', path: '/amigos', getParentRoute: () => rootRouteImport } as any)
+const MensagensRoute = MensagensRouteImport.update({ id: '/mensagens', path: '/mensagens', getParentRoute: () => rootRouteImport } as any)
+const NotificacoesRoute = NotificacoesRouteImport.update({ id: '/notificacoes', path: '/notificacoes', getParentRoute: () => rootRouteImport } as any)
+const DescobrirRoute = DescobrirRouteImport.update({ id: '/descobrir', path: '/descobrir', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -25,6 +33,10 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRoute
   '/perfil': typeof PerfilRoute
   '/feed': typeof FeedRoute
+  '/amigos': typeof AmigosRoute
+  '/mensagens': typeof MensagensRoute
+  '/notificacoes': typeof NotificacoesRoute
+  '/descobrir': typeof DescobrirRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -33,6 +45,10 @@ export interface FileRoutesByTo {
   '/app': typeof AppRoute
   '/perfil': typeof PerfilRoute
   '/feed': typeof FeedRoute
+  '/amigos': typeof AmigosRoute
+  '/mensagens': typeof MensagensRoute
+  '/notificacoes': typeof NotificacoesRoute
+  '/descobrir': typeof DescobrirRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -42,13 +58,17 @@ export interface FileRoutesById {
   '/app': typeof AppRoute
   '/perfil': typeof PerfilRoute
   '/feed': typeof FeedRoute
+  '/amigos': typeof AmigosRoute
+  '/mensagens': typeof MensagensRoute
+  '/notificacoes': typeof NotificacoesRoute
+  '/descobrir': typeof DescobrirRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/criar-conta' | '/entrar' | '/app' | '/perfil' | '/feed'
+  fullPaths: '/' | '/criar-conta' | '/entrar' | '/app' | '/perfil' | '/feed' | '/amigos' | '/mensagens' | '/notificacoes' | '/descobrir'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/criar-conta' | '/entrar' | '/app' | '/perfil' | '/feed'
-  id: '__root__' | '/' | '/criar-conta' | '/entrar' | '/app' | '/perfil' | '/feed'
+  to: '/' | '/criar-conta' | '/entrar' | '/app' | '/perfil' | '/feed' | '/amigos' | '/mensagens' | '/notificacoes' | '/descobrir'
+  id: '__root__' | '/' | '/criar-conta' | '/entrar' | '/app' | '/perfil' | '/feed' | '/amigos' | '/mensagens' | '/notificacoes' | '/descobrir'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -58,6 +78,10 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRoute
   PerfilRoute: typeof PerfilRoute
   FeedRoute: typeof FeedRoute
+  AmigosRoute: typeof AmigosRoute
+  MensagensRoute: typeof MensagensRoute
+  NotificacoesRoute: typeof NotificacoesRoute
+  DescobrirRoute: typeof DescobrirRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,10 +92,14 @@ declare module '@tanstack/react-router' {
     '/app': { id: '/app'; path: '/app'; fullPath: '/app'; preLoaderRoute: typeof AppRouteImport; parentRoute: typeof rootRouteImport }
     '/perfil': { id: '/perfil'; path: '/perfil'; fullPath: '/perfil'; preLoaderRoute: typeof PerfilRouteImport; parentRoute: typeof rootRouteImport }
     '/feed': { id: '/feed'; path: '/feed'; fullPath: '/feed'; preLoaderRoute: typeof FeedRouteImport; parentRoute: typeof rootRouteImport }
+    '/amigos': { id: '/amigos'; path: '/amigos'; fullPath: '/amigos'; preLoaderRoute: typeof AmigosRouteImport; parentRoute: typeof rootRouteImport }
+    '/mensagens': { id: '/mensagens'; path: '/mensagens'; fullPath: '/mensagens'; preLoaderRoute: typeof MensagensRouteImport; parentRoute: typeof rootRouteImport }
+    '/notificacoes': { id: '/notificacoes'; path: '/notificacoes'; fullPath: '/notificacoes'; preLoaderRoute: typeof NotificacoesRouteImport; parentRoute: typeof rootRouteImport }
+    '/descobrir': { id: '/descobrir'; path: '/descobrir'; fullPath: '/descobrir'; preLoaderRoute: typeof DescobrirRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = { IndexRoute, CriarContaRoute, EntrarRoute, AppRoute, PerfilRoute, FeedRoute }
+const rootRouteChildren: RootRouteChildren = { IndexRoute, CriarContaRoute, EntrarRoute, AppRoute, PerfilRoute, FeedRoute, AmigosRoute, MensagensRoute, NotificacoesRoute, DescobrirRoute }
 export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
