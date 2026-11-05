@@ -122,7 +122,7 @@ create policy conversation_media_read_participants on storage.objects for select
 drop policy if exists conversation_media_upload_reserved on storage.objects;
 create policy conversation_media_upload_reserved on storage.objects for insert to authenticated with check(bucket_id='conversation-media' and split_part(name,'/',2)=auth.uid()::text and exists(select 1 from public.media_upload_reservations r where r.id=split_part(name,'/',3)::uuid and r.user_id=auth.uid() and r.conversation_id=split_part(name,'/',1)::uuid and r.status='reserved'));
 drop policy if exists conversation_media_delete_own on storage.objects;
-create policy conversation_media_delete_own on storage.objects for delete to authenticated using(bucket_id='conversation-media' and split_part(name,'/',2)=auth.uid()::text);
+create policy conversation_media_delete_own on storage.objects for delete to authenticated using(bucket_id='conversation-media' and split_part(name,'/',2)=auth.uid()::text and exists(select 1 from public.media_upload_reservations r where r.id=split_part(name,'/',3)::uuid and r.user_id=auth.uid() and r.status='reserved'));
 
 drop policy if exists messages_insert_own on public.messages;
 create policy messages_insert_own on public.messages for insert to authenticated with check(sender_id=auth.uid() and message_type='text' and exists(select 1 from public.conversations c where c.id=messages.conversation_id and auth.uid() in(c.user_a,c.user_b)));
@@ -181,6 +181,7 @@ end; $fn$;
 
 revoke all on function public.reserve_conversation_media(uuid,text),public.complete_conversation_media(uuid,text,integer),public.cancel_conversation_media(uuid),public.conversation_media_quota(),public.start_pro_call(uuid,text),public.respond_pro_call(uuid,text) from public,anon;
 grant execute on function public.reserve_conversation_media(uuid,text),public.complete_conversation_media(uuid,text,integer),public.cancel_conversation_media(uuid),public.conversation_media_quota(),public.start_pro_call(uuid,text),public.respond_pro_call(uuid,text) to authenticated;
+revoke all on public.calls,public.call_signals from anon;
 grant select on public.calls,public.call_signals to authenticated;
 grant insert on public.call_signals to authenticated;
 do $fn$ begin
