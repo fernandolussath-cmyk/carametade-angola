@@ -252,7 +252,11 @@ function ConversationPage() {
   async function setupPeer(call: CallRow, isCaller: boolean, kind: "audio" | "video") {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: kind === "video" });
     localStream.current = stream;
-    const connection = new RTCPeerConnection({ iceServers: ICE });
+    const { data: turnData, error: turnError } = await supabase.functions.invoke("turn-credentials");
+    const iceServers = !turnError && Array.isArray(turnData?.iceServers) && turnData.iceServers.length
+      ? turnData.iceServers
+      : ICE;
+    const connection = new RTCPeerConnection({ iceServers });
     pc.current = connection;
     stream.getTracks().forEach((track) => connection.addTrack(track, stream));
     connection.ontrack = (event) => setRemoteStream(event.streams[0]);
