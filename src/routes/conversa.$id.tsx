@@ -70,6 +70,7 @@ function ConversationPage() {
       if (convError || !conv) { setError("Conversa não encontrada."); setLoading(false); return; }
       if (![conv.user_a, conv.user_b].includes(uid)) { setError("Não tens acesso a esta conversa."); setLoading(false); return; }
       setMe(uid);
+      await db.rpc("mark_conversation_read", { _conversation_id: id });
       const other = conv.user_a === uid ? conv.user_b : conv.user_a;
       const [{ data: p }, { data: rows }, q, mq] = await Promise.all([
         db.from("profiles").select("id,name").eq("id", other).maybeSingle(),
@@ -86,6 +87,7 @@ function ConversationPage() {
     const messagesChannel = supabase.channel(`conv-${id}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${id}` }, async (payload) => {
       const row = await signedMessage(payload.new as Msg);
       setMsgs((x) => x.some((y) => y.id === row.id) ? x : [...x, row]);
+      if (row.sender_id !== me) void db.rpc("mark_conversation_read", { _conversation_id: id });
       void refreshQuotas();
     }).subscribe();
     return () => { active = false; supabase.removeChannel(messagesChannel); };
