@@ -15,7 +15,7 @@ const links = [
 
 export function AppHeader({ current }: { current: Section }) {
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-[#eee1e5] bg-white/95 shadow-[0_3px_18px_rgba(61,34,44,.035)] backdrop-blur-xl lg:block">
+    <header className="sticky top-0 z-40 hidden border-b border-[#eee1e5] bg-white/95 shadow-[0_3px_18px_rgba(61,34,44,.035)] backdrop-blur-xl sm:block">
       <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-8">
         <Link to="/feed" className="flex shrink-0 items-center gap-2.5 text-[#30232a]">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d94d70] text-white"><Heart size={19} fill="currentColor"/></span>
