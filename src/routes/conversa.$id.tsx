@@ -127,6 +127,7 @@ function ConversationPage() {
   async function uploadMedia(file: File, kind: "voice" | "photo", duration?: number) {
     setMediaBusy(true); setError("");
     let reservationId: string | null = null;
+    let uploadedPath: string | null = null;
     try {
       const { data: slot, error: reserveError } = await db.rpc("reserve_conversation_media", { _conversation_id: id, _media_type: kind });
       if (reserveError) throw reserveError;
@@ -137,6 +138,7 @@ function ConversationPage() {
       const path = `${prefix}/${fileName}`;
       const { error: uploadError } = await db.storage.from("conversation-media").upload(path, file, { contentType: file.type, upsert: false });
       if (uploadError) throw uploadError;
+      uploadedPath = path;
       const { data: row, error: completeError } = await db.rpc("complete_conversation_media", { _reservation_id: reservationId, _file_name: fileName, _duration_seconds: duration ?? null });
       if (completeError) throw completeError;
       const hydrated = await signedMessage(row as Msg);
@@ -145,6 +147,7 @@ function ConversationPage() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Não foi possível enviar o ficheiro.";
       setError(msg.includes("LIMITE_VITALICIO") ? (kind === "voice" ? "Já utilizaste os 2 áudios gratuitos desta conta." : "Já utilizaste a fotografia gratuita desta conta.") : msg);
+      if (uploadedPath) await db.storage.from("conversation-media").remove([uploadedPath]).catch(() => null);
       if (reservationId) await db.rpc("cancel_conversation_media", { _reservation_id: reservationId }).catch(() => null);
     } finally { setMediaBusy(false); }
   }
@@ -172,13 +175,15 @@ function ConversationPage() {
         const file = new File([blob], `voice-${Date.now()}.${ext}`, { type: blob.type });
         const held = reservation.current;
         reservation.current = null;
+        let uploadedPath: string | null = null;
         if (held) {
           // The upload helper creates its own reservation; use the already reserved slot below.
           setMediaBusy(true);
           try {
             const prefix = `${id}/${me}/${held}`;
             const fileName = `voice-${Date.now()}.${ext}`;
-            const { error: upErr } = await db.storage.from("conversation-media").upload(`${prefix}/${fileName}`, file, { contentType: file.type, upsert: false });
+            uploadedPath = `${prefix}/${fileName}`;
+            const { error: upErr } = await db.storage.from("conversation-media").upload(uploadedPath, file, { contentType: file.type, upsert: false });
             if (upErr) throw upErr;
             const { data: row, error: doneErr } = await db.rpc("complete_conversation_media", { _reservation_id: held, _file_name: fileName, _duration_seconds: seconds });
             if (doneErr) throw doneErr;
@@ -186,6 +191,7 @@ function ConversationPage() {
             setMsgs((x) => [...x, hydrated]); await refreshQuotas();
           } catch (err) {
             setError(err instanceof Error ? err.message : "Não foi possível enviar o áudio.");
+            if (uploadedPath) await db.storage.from("conversation-media").remove([uploadedPath]).catch(() => null);
             await db.rpc("cancel_conversation_media", { _reservation_id: held }).catch(() => null);
           } finally { setMediaBusy(false); }
         }
