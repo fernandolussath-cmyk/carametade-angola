@@ -1,72 +1,159 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Heart, LockKeyhole, MapPin, MessageCircle, ShieldCheck, Sparkles, Users } from "lucide-react";
+import {
+  ArrowRight, Heart, ShieldCheck, LockKeyhole, MessageCircle,
+  Users, MapPin, CheckCircle2, Sparkles, Search, UserRoundCheck,
+} from "lucide-react";
 
 export const Route = createFileRoute("/")({ component: Index });
 
-const profiles = [
-  { name: "Marta", age: 24, city: "Luanda", initials: "MA" },
-  { name: "Nelson", age: 28, city: "Benguela", initials: "NE" },
-  { name: "Ana", age: 26, city: "Huíla", initials: "AN" },
-];
-
 function Index() {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#fffaf8] text-[#251d20]">
-      <header className="sticky top-0 z-50 border-b border-black/5 bg-[#fffaf8]/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 lg:px-8">
-          <Link to="/" className="flex items-center gap-2.5" aria-label="Carametade Angola">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e94b73] text-white shadow-sm"><Heart size={18} fill="currentColor" /></span>
-            <span className="text-xl font-extrabold tracking-tight">Carametade</span>
+    <main className="min-h-screen overflow-hidden bg-[#fffaf8] text-[#2b2025]">
+      <header className="sticky top-0 z-50 border-b border-[#eadfe2] bg-[#fffaf8]/95 backdrop-blur-xl">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-10">
+          <Link to="/" className="flex items-center gap-2.5" aria-label="Carametade — início">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d94d70] text-white"><Heart size={20} fill="currentColor" /></span>
+            <span className="text-[22px] font-black tracking-[-0.04em]">carametade<span className="text-[#d94d70]">.</span></span>
           </Link>
-
-          <nav className="hidden items-center gap-7 text-sm font-medium text-[#665b5f] md:flex">
-            <a href="#como-funciona" className="transition hover:text-[#e94b73]">Como funciona</a>
-            <a href="#pro" className="transition hover:text-[#e94b73]">Pro</a>
-            <a href="#seguranca" className="transition hover:text-[#e94b73]">Segurança</a>
+          <nav className="hidden items-center gap-8 text-[14px] font-semibold text-[#65575d] md:flex">
+            <a href="#como-funciona" className="transition hover:text-[#d94d70]">Como funciona</a>
+            <a href="#sobre" className="transition hover:text-[#d94d70]">Porquê Carametade</a>
+            <a href="#seguranca" className="transition hover:text-[#d94d70]">Segurança</a>
           </nav>
-
-          <div className="flex items-center gap-2">
-            <Link to="/entrar" className="inline-flex rounded-full px-4 py-2 text-sm font-semibold text-[#5c5054] transition hover:bg-black/5">Entrar</Link>
-            <Link to="/criar-conta" className="inline-flex rounded-full bg-[#e94b73] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#d93d65]">Criar conta</Link>
+          <div className="flex items-center gap-2.5">
+            <Link to="/entrar" className="rounded-full px-4 py-2.5 text-sm font-bold text-[#55484e] transition hover:bg-[#f6ecef]">Entrar</Link>
+            <Link to="/criar-conta" className="rounded-full bg-[#d94d70] px-5 py-2.5 text-sm font-extrabold text-white shadow-md shadow-[#d94d70]/15 transition hover:-translate-y-0.5 hover:bg-[#c83f62]">Registar</Link>
           </div>
         </div>
       </header>
 
       <section className="relative isolate">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(circle_at_50%_0%,rgba(255,184,198,0.38),transparent_55%)]" />
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-16 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:pb-28 lg:pt-24">
-          <div>
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#f1cbd4] bg-white/80 px-3.5 py-1.5 text-xs font-bold text-[#c83d60] shadow-sm"><Sparkles size={14} /> Feito para Angola</div>
-            <h1 className="max-w-2xl text-5xl font-black leading-[0.98] tracking-[-0.04em] sm:text-6xl lg:text-7xl">Talvez a tua <span className="text-[#e94b73]">carametade</span> esteja mais perto do que imaginas.</h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-[#6f6267] sm:text-xl">Conhece pessoas, encontra interesses em comum e cria conexões reais. Simples, leve e pensado para quem vive em Angola.</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/criar-conta" className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#e94b73] px-6 py-3.5 font-bold text-white shadow-lg shadow-[#e94b73]/20 transition hover:-translate-y-0.5 hover:bg-[#d93d65]">Começar agora <ArrowRight size={18} /></Link>
-              <a href="#como-funciona" className="inline-flex items-center justify-center rounded-full border border-[#ded4d7] bg-white px-6 py-3.5 font-bold text-[#51464a] transition hover:border-[#e94b73]/40 hover:text-[#e94b73]">Quero conhecer</a>
+        <div className="pointer-events-none absolute -left-40 top-8 -z-10 h-[480px] w-[480px] rounded-full bg-[#f6dce2]/65 blur-3xl" />
+        <div className="pointer-events-none absolute -right-36 top-24 -z-10 h-[440px] w-[440px] rounded-full bg-[#f8e9df] blur-3xl" />
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-14 md:pt-20 lg:grid-cols-[1.02fr_.98fr] lg:px-10 lg:pb-28">
+          <div className="max-w-[650px]">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#efd1d9] bg-white/80 px-4 py-2 text-xs font-extrabold uppercase tracking-[.13em] text-[#c84b6c]">
+              <Sparkles size={14} /> Conhecer pessoas em Angola
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#776b70]"><span className="inline-flex items-center gap-2"><ShieldCheck size={17} className="text-[#e94b73]" /> Apenas para maiores de 18</span><span className="inline-flex items-center gap-2"><LockKeyhole size={16} className="text-[#e94b73]" /> Privacidade em primeiro lugar</span></div>
+            <h1 className="text-[clamp(2.8rem,6vw,5.4rem)] font-black leading-[.99] tracking-[-.065em]">
+              Há alguém à tua espera para <span className="text-[#d94d70]">conhecer-te.</span>
+            </h1>
+            <p className="mt-7 max-w-[570px] text-lg leading-8 text-[#74666c] md:text-[20px]">
+              Faz novas amizades, conhece pessoas com interesses semelhantes e abre espaço para uma ligação especial. O primeiro passo começa com uma conversa.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Link to="/criar-conta" className="inline-flex items-center justify-center gap-3 rounded-full bg-[#d94d70] px-7 py-4 text-[15px] font-extrabold text-white shadow-xl shadow-[#d94d70]/20 transition hover:-translate-y-1 hover:bg-[#c83f62]">
+                Criar perfil gratuitamente <ArrowRight size={19} />
+              </Link>
+              <a href="#como-funciona" className="inline-flex items-center justify-center rounded-full border border-[#e6d9dd] bg-white/80 px-7 py-4 text-[15px] font-bold text-[#51454a] transition hover:border-[#d94d70]/50">Saber como funciona</a>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[13px] font-semibold text-[#75676d]">
+              <span className="inline-flex items-center gap-2"><ShieldCheck size={17} className="text-[#d94d70]" /> Exclusivo para maiores de 18</span>
+              <span className="inline-flex items-center gap-2"><LockKeyhole size={16} className="text-[#d94d70]" /> Respeito pela tua privacidade</span>
+            </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[480px]">
-            <div className="relative rounded-[34px] border border-white bg-white p-3 shadow-[0_25px_80px_rgba(81,50,60,0.16)]">
-              <div className="overflow-hidden rounded-[26px] bg-gradient-to-br from-[#f5d4d9] via-[#f9eee8] to-[#e7d8ee] px-5 pb-5 pt-6">
-                <div className="mb-5 flex items-center justify-between text-white"><span className="text-sm font-bold">Carametade</span><span className="rounded-full bg-white/30 px-3 py-1 text-xs font-semibold">Perto de ti</span></div>
-                <div className="mx-auto flex aspect-[4/5] max-w-[290px] items-center justify-center overflow-hidden rounded-[25px] bg-gradient-to-br from-[#d89ba7] via-[#edc2b4] to-[#9f8bb2] shadow-xl"><div className="text-center text-white"><div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-4 border-white/50 bg-white/20 text-4xl font-black">AM</div><p className="mt-4 text-2xl font-extrabold">Amélia, 25</p><p className="mt-1 inline-flex items-center gap-1 text-sm"><MapPin size={14} /> Luanda</p></div></div>
-                <div className="mt-4 flex items-center justify-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-2xl shadow-md">×</span><span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#e94b73] text-white shadow-lg"><Heart size={23} fill="currentColor" /></span><span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#e94b73] shadow-md">★</span></div>
+          <div className="relative mx-auto w-full max-w-[550px]">
+            <div className="absolute -left-5 top-14 z-10 hidden rounded-2xl border border-white/80 bg-white/95 p-4 shadow-xl shadow-[#583744]/10 sm:block">
+              <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fff0f3] text-[#d94d70]"><Heart fill="currentColor" size={18}/></span><div><p className="text-sm font-extrabold">Uma nova ligação</p><p className="text-xs text-[#887980]">Pode começar aqui</p></div></div>
+            </div>
+            <div className="relative overflow-hidden rounded-[36px] border-[9px] border-white bg-[#f2dfe2] shadow-[0_35px_90px_rgba(87,50,64,.18)]">
+              <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=85" alt="Casal a conversar num momento descontraído" className="h-[430px] w-full object-cover sm:h-[540px]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#291b22]/75 via-transparent to-[#291b22]/5" />
+              <div className="absolute bottom-0 left-0 right-0 p-7 text-white sm:p-9">
+                <p className="text-xs font-extrabold uppercase tracking-[.2em] text-white/75">Carametade Angola</p>
+                <p className="mt-2 max-w-sm text-3xl font-black leading-tight tracking-tight sm:text-4xl">Conhece. Conversa. Descobre.</p>
+                <p className="mt-3 max-w-sm text-sm leading-6 text-white/85">Cada pessoa tem uma história. Talvez esteja na hora de conhecer a próxima.</p>
               </div>
+            </div>
+            <div className="absolute -bottom-5 -right-2 flex items-center gap-3 rounded-2xl border border-white bg-white px-4 py-3 shadow-xl sm:-right-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fff0f3] text-[#d94d70]"><MessageCircle size={19}/></span>
+              <div><p className="text-sm font-extrabold">Uma conversa pode mudar tudo</p><p className="text-xs text-[#887980]">Dá o primeiro passo</p></div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="como-funciona" className="border-y border-black/5 bg-white"><div className="mx-auto max-w-6xl px-5 py-20 lg:px-8"><div className="mx-auto max-w-2xl text-center"><p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#e94b73]">Sem complicação</p><h2 className="mt-3 text-3xl font-black sm:text-4xl">Conhecer alguém pode ser simples.</h2><p className="mt-4 text-[#74686d]">Cria o teu perfil, encontra pessoas compatíveis e deixa a conversa acontecer.</p></div><div className="mt-12 grid gap-5 md:grid-cols-3">{[["01","Cria o teu perfil","Conta-nos um pouco sobre ti, os teus interesses e o que procuras.",Users],["02","Descobre pessoas","Explora perfis por localização e interesses e demonstra o teu interesse.",Heart],["03","Conversa e conecta","Quando o interesse for recíproco, é Match. A conversa começa aí.",MessageCircle]].map(([number,title,text,Icon]) => <div key={number as string} className="rounded-3xl border border-[#eee5e7] bg-[#fffaf8] p-7"><div className="flex items-center justify-between"><span className="text-sm font-black text-[#e94b73]">{number as string}</span><Icon size={22} className="text-[#e94b73]" /></div><h3 className="mt-8 text-xl font-extrabold">{title as string}</h3><p className="mt-2 text-sm leading-6 text-[#766b6f]">{text as string}</p></div>)}</div></div></section>
+      <section className="border-y border-[#eee3e6] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 sm:grid-cols-3 lg:px-10">
+          <div className="flex items-center gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fff0f3] text-[#d94d70]"><Users size={22}/></span><div><p className="font-extrabold">Novas pessoas</p><p className="mt-1 text-sm text-[#82747a]">Sai do teu círculo habitual</p></div></div>
+          <div className="flex items-center gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fff0f3] text-[#d94d70]"><Heart size={22}/></span><div><p className="font-extrabold">Interesses em comum</p><p className="mt-1 text-sm text-[#82747a]">Descobre o que vos aproxima</p></div></div>
+          <div className="flex items-center gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fff0f3] text-[#d94d70]"><MessageCircle size={22}/></span><div><p className="font-extrabold">Conversas privadas</p><p className="mt-1 text-sm text-[#82747a]">Conheçam-se ao vosso ritmo</p></div></div>
+        </div>
+      </section>
 
-      <section className="bg-[#fffaf8]"><div className="mx-auto max-w-6xl px-5 py-20 lg:px-8"><div><p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#e94b73]">Descobre</p><h2 className="mt-2 text-3xl font-black sm:text-4xl">Pessoas que podem combinar contigo.</h2></div><div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{profiles.map((profile) => <article key={profile.name} className="overflow-hidden rounded-3xl border border-[#eadfe2] bg-white shadow-sm"><div className="relative flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-[#f1c4ce] via-[#f6dfd5] to-[#d9cee7]"><div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white/60 bg-white/25 text-3xl font-black text-white shadow-lg">{profile.initials}</div><span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-xs font-bold text-[#5e5256]">Online agora</span></div><div className="p-5"><h3 className="text-lg font-extrabold">{profile.name}, {profile.age}</h3><p className="mt-1 flex items-center gap-1.5 text-sm text-[#75696e]"><MapPin size={14} /> {profile.city}</p></div></article>)}</div></div></section>
+      <section id="como-funciona" className="bg-[#fffaf8]">
+        <div className="mx-auto max-w-7xl px-5 py-24 lg:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-black uppercase tracking-[.2em] text-[#d94d70]">É mais simples do que parece</p>
+            <h2 className="mt-4 text-4xl font-black tracking-[-.045em] sm:text-5xl">O primeiro passo é conhecer.</h2>
+            <p className="mt-5 text-base leading-7 text-[#786970]">Não precisas de saber como tudo vai acabar. Basta começares por descobrir quem está do outro lado.</p>
+          </div>
+          <div className="mt-14 grid gap-5 md:grid-cols-3">
+            {[
+              { n: "01", icon: UserRoundCheck, title: "Cria o teu perfil", body: "Apresenta-te, indica onde estás e partilha um pouco dos teus interesses e daquilo que procuras." },
+              { n: "02", icon: Search, title: "Descobre pessoas", body: "Explora perfis e conhece pessoas de diferentes províncias e municípios de Angola." },
+              { n: "03", icon: MessageCircle, title: "Começa uma conversa", body: "Quando encontrares alguém interessante, dá o primeiro passo e deixa a ligação crescer naturalmente." },
+            ].map((item) => (
+              <article key={item.n} className="group rounded-[28px] border border-[#eee2e5] bg-white p-8 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#583744]/[.06]">
+                <div className="flex items-center justify-between"><span className="text-sm font-black tracking-widest text-[#d94d70]">{item.n}</span><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fff0f3] text-[#d94d70] transition group-hover:bg-[#d94d70] group-hover:text-white"><item.icon size={22}/></span></div>
+                <h3 className="mt-9 text-xl font-black">{item.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-[#7c6e74]">{item.body}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-10 text-center"><Link to="/criar-conta" className="inline-flex items-center gap-2 rounded-full bg-[#d94d70] px-7 py-4 font-extrabold text-white shadow-lg shadow-[#d94d70]/15 transition hover:bg-[#c83f62]">Quero criar o meu perfil <ArrowRight size={18}/></Link></div>
+        </div>
+      </section>
 
-      <section id="pro" className="bg-[#261d21] text-white"><div className="mx-auto max-w-6xl px-5 py-20 lg:px-8"><div className="grid gap-12 lg:grid-cols-[1fr_.9fr] lg:items-center"><div><span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-[#ffc0cf]"><Sparkles size={14} /> Carametade Pro</span><h2 className="mt-5 text-3xl font-black sm:text-5xl">Mais possibilidades. Mais conexões.</h2><p className="mt-5 max-w-xl leading-7 text-white/65">Ferramentas adicionais para quem quer aumentar as possibilidades de encontrar alguém.</p></div><div className="rounded-3xl border border-white/10 bg-white/[0.06] p-7"><p className="text-sm font-bold text-white/55">Plano Pro</p><p className="mt-1 text-3xl font-black">2.000 Kz<span className="text-sm font-medium text-white/45"> / mês</span></p><ul className="mt-6 space-y-3 text-sm text-white/80"><li>✓ Ver quem gostou de ti</li><li>✓ Filtros avançados</li><li>✓ Likes ilimitados</li><li>✓ Maior visibilidade</li><li>✓ Mensagens de voz e fotografias ilimitadas</li><li>✓ Chamadas de voz e videochamadas em tempo real</li></ul><Link to="/criar-conta" className="mt-7 inline-flex w-full justify-center rounded-full bg-white px-5 py-3.5 font-extrabold text-[#261d21]">Começar agora</Link></div></div></div></section>
+      <section id="sobre" className="overflow-hidden bg-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 lg:grid-cols-2 lg:px-10">
+          <div className="relative order-2 lg:order-1">
+            <div className="grid grid-cols-2 gap-4">
+              <img src="https://images.unsplash.com/photo-1529330356437-77511a6b0f9a?auto=format&fit=crop&w=700&q=85" alt="Amigos a conversar e sorrir" className="mt-12 h-64 w-full rounded-[28px] object-cover sm:h-80"/>
+              <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=700&q=85" alt="Casal a partilhar um momento" className="h-64 w-full rounded-[28px] object-cover sm:h-80"/>
+            </div>
+            <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 rounded-2xl border border-[#eee2e5] bg-white px-5 py-3 text-center shadow-lg"><p className="text-sm font-extrabold">Conexões com intenção</p><p className="mt-1 text-xs text-[#887980]">Ao teu ritmo, sem pressão</p></div>
+          </div>
+          <div className="order-1 lg:order-2">
+            <p className="text-xs font-black uppercase tracking-[.2em] text-[#d94d70]">Mais do que deslizar perfis</p>
+            <h2 className="mt-4 text-4xl font-black leading-[1.06] tracking-[-.05em] sm:text-5xl">Um espaço para conhecer pessoas com intenção.</h2>
+            <p className="mt-6 text-base leading-8 text-[#786970]">As redes sociais aproximam-nos de quem já conhecemos. O Carametade foi pensado para facilitar novas descobertas: pessoas que talvez nunca encontrasses no teu dia a dia, mas com quem podes ter algo em comum.</p>
+            <ul className="mt-8 space-y-4">
+              {["Conhece pessoas de várias regiões de Angola", "Partilha os teus interesses e aquilo que procuras", "Constrói conversas sem pressa e com respeito", "Escolhe como e quando queres interagir"].map((line) => <li key={line} className="flex items-start gap-3 text-sm font-semibold text-[#51464a]"><CheckCircle2 size={19} className="mt-0.5 shrink-0 text-[#d94d70]"/>{line}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
 
-      <section id="seguranca" className="bg-white"><div className="mx-auto max-w-6xl px-5 py-20 lg:px-8"><div className="grid gap-8 md:grid-cols-3"><div><ShieldCheck className="text-[#e94b73]" /><h3 className="mt-4 font-black">Segurança primeiro</h3><p className="mt-2 text-sm leading-6 text-[#766b6f]">Ferramentas para bloquear e denunciar perfis inadequados.</p></div><div><LockKeyhole className="text-[#e94b73]" /><h3 className="mt-4 font-black">Privacidade</h3><p className="mt-2 text-sm leading-6 text-[#766b6f]">A tua localização exata não fica exposta publicamente.</p></div><div><Users className="text-[#e94b73]" /><h3 className="mt-4 font-black">Comunidade adulta</h3><p className="mt-2 text-sm leading-6 text-[#766b6f]">O Carametade é exclusivamente para pessoas com 18 anos ou mais.</p></div></div></div></section>
+      <section id="seguranca" className="bg-[#2b2025] text-white">
+        <div className="mx-auto max-w-7xl px-5 py-24 lg:px-10">
+          <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.2em] text-[#f3a9bb]">Respeito e confiança</p><h2 className="mt-4 text-4xl font-black tracking-[-.045em] sm:text-5xl">Conhecer alguém também deve ser seguro.</h2><p className="mt-5 leading-7 text-white/65">A tua tranquilidade importa. Usa as ferramentas disponíveis e mantém o controlo sobre as tuas interacções.</p></div>
+          <div className="mt-14 grid gap-5 md:grid-cols-3">
+            <div className="rounded-[26px] border border-white/10 bg-white/[.06] p-7"><ShieldCheck className="text-[#f3a9bb]" size={27}/><h3 className="mt-5 text-lg font-extrabold">Ferramentas de segurança</h3><p className="mt-3 text-sm leading-7 text-white/60">Podes bloquear e denunciar contas ou comportamentos inadequados.</p></div>
+            <div className="rounded-[26px] border border-white/10 bg-white/[.06] p-7"><LockKeyhole className="text-[#f3a9bb]" size={27}/><h3 className="mt-5 text-lg font-extrabold">Privacidade</h3><p className="mt-3 text-sm leading-7 text-white/60">Partilha apenas aquilo com que te sentes confortável. Evita divulgar dados pessoais sensíveis.</p></div>
+            <div className="rounded-[26px] border border-white/10 bg-white/[.06] p-7"><Heart className="text-[#f3a9bb]" size={27}/><h3 className="mt-5 text-lg font-extrabold">Respeito mútuo</h3><p className="mt-3 text-sm leading-7 text-white/60">Uma comunidade melhor começa com conversas honestas, consentimento e respeito pelos limites de cada pessoa.</p></div>
+          </div>
+        </div>
+      </section>
 
-      <footer className="border-t border-[#eadfe2] bg-[#fffaf8]"><div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-[#766b6f] sm:flex-row sm:items-center sm:justify-between lg:px-8"><span>© 2026 Carametade Angola</span><div className="flex gap-4"><Link to="/entrar" className="font-semibold hover:text-[#e94b73]">Entrar</Link><Link to="/criar-conta" className="font-semibold hover:text-[#e94b73]">Criar conta</Link></div></div></footer>
+      <section className="bg-[#f8e9ed]">
+        <div className="mx-auto max-w-5xl px-5 py-20 text-center lg:px-10">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#d94d70] shadow-sm"><Heart size={25} fill="currentColor"/></span>
+          <h2 className="mx-auto mt-6 max-w-3xl text-4xl font-black leading-tight tracking-[-.05em] sm:text-5xl">A próxima boa conversa pode começar contigo.</h2>
+          <p className="mx-auto mt-5 max-w-xl leading-7 text-[#796a70]">Cria o teu perfil no Carametade e começa a descobrir novas pessoas em Angola.</p>
+          <Link to="/criar-conta" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#d94d70] px-8 py-4 font-extrabold text-white shadow-lg shadow-[#d94d70]/20 transition hover:-translate-y-1 hover:bg-[#c83f62]">Registar gratuitamente <ArrowRight size={18}/></Link>
+          <p className="mt-4 text-xs font-semibold text-[#8b777f]">Plataforma destinada exclusivamente a maiores de 18 anos.</p>
+        </div>
+      </section>
+
+      <footer className="border-t border-[#eee2e5] bg-[#fffaf8]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-sm text-[#7c6e74] sm:flex-row sm:items-center sm:justify-between lg:px-10">
+          <Link to="/" className="flex items-center gap-2 font-black text-[#2b2025]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#d94d70] text-white"><Heart size={16} fill="currentColor"/></span> carametade.</Link>
+          <p>© {new Date().getFullYear()} Carametade Angola. Todos os direitos reservados.</p>
+          <div className="flex gap-5 font-semibold"><Link to="/entrar" className="hover:text-[#d94d70]">Entrar</Link><Link to="/criar-conta" className="hover:text-[#d94d70]">Criar conta</Link></div>
+        </div>
+      </footer>
     </main>
   );
 }
