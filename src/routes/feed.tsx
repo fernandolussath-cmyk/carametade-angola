@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Bell, Heart, Loader2, MessageCircle, MoreHorizontal, Send, UserRound, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { AppHeader } from "@/components/AppHeader";
 import { MessageNavLink } from "@/components/MessageNavLink";
 
 export const Route = createFileRoute("/feed")({ component: FeedPage });
