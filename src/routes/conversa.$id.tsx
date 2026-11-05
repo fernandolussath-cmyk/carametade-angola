@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Loader2, Send, Mic, Square, ImagePlus, Phone, Video, PhoneOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { AppHeader } from "@/components/AppHeader";
 import { canSend, getQuota, quotaLabel, sendMessage, type Quota } from "@/lib/social";
 
 export const Route = createFileRoute("/conversa/$id")({
@@ -336,6 +337,7 @@ function ConversationPage() {
 
   if (loading) return <main className="flex min-h-screen items-center justify-center bg-[#f7f5f5] text-[#e94b73]"><Loader2 className="animate-spin" /></main>;
   return <main className="flex min-h-screen flex-col bg-[#f7f5f5] text-[#251d20]">
+    <AppHeader current="mensagens" />
     <header className="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur"><div className="mx-auto flex h-[60px] max-w-2xl items-center gap-3 px-4"><Link to="/mensagens" className="rounded-full p-2 text-[#6f6267]" aria-label="Voltar"><ArrowLeft size={21} /></Link>{partner ? <Link to="/perfil" search={{ user: partner.id }} className="font-black">{partner.name}</Link> : <span className="font-black">Conversa</span>}<span className="ml-auto text-xs font-bold text-[#8b7e83]">{quotaLabel(quota)}</span></div></header>
     <div className="mx-auto w-full max-w-2xl flex-1 space-y-2 px-3 py-4">
       {msgs.length === 0 && <p className="py-10 text-center text-sm text-[#8b7e83]">Deu Match! Diz olá.</p>}
