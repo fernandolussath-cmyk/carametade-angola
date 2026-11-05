@@ -312,7 +312,22 @@ function ConversationPage() {
     cleanupCall(); setCallStatus("Chamada terminada.");
   }
 
-  useEffect(() => () => {\n    if (recorder.current && recorder.current.state !== "inactive") recorder.current.stop();\n    recordStream.current?.getTracks().forEach((track) => track.stop());\n    localStream.current?.getTracks().forEach((track) => track.stop());\n    pc.current?.close();\n  }, []);\n\n  function toggleMute() {
+  useEffect(() => () => {
+    if (reservation.current) {
+      const held = reservation.current;
+      reservation.current = null;
+      void db.rpc("cancel_conversation_media", { _reservation_id: held });
+    }
+    if (recorder.current && recorder.current.state !== "inactive") {
+      recorder.current.onstop = null;
+      recorder.current.stop();
+    }
+    recordStream.current?.getTracks().forEach((track) => track.stop());
+    localStream.current?.getTracks().forEach((track) => track.stop());
+    pc.current?.close();
+  }, []);
+
+  function toggleMute() {
     const track = localStream.current?.getAudioTracks()[0];
     if (track) { track.enabled = !track.enabled; setMuted(!track.enabled); }
   }
