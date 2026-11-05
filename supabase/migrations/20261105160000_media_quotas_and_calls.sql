@@ -50,8 +50,8 @@ end; $$;
 
 create table if not exists public.user_media_quotas (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  voice_used integer not null default 0 check (voice_used between 0 and 2),
-  photo_used integer not null default 0 check (photo_used between 0 and 1),
+  voice_used integer not null default 0 check (voice_used >= 0),
+  photo_used integer not null default 0 check (photo_used >= 0),
   updated_at timestamptz not null default now()
 );
 alter table public.user_media_quotas enable row level security;
@@ -114,13 +114,11 @@ begin
   end if;
   insert into public.messages(conversation_id,sender_id,body,message_type,media_path,duration_seconds)
     values(r.conversation_id,me,'',r.media_kind,_media_path,_duration_seconds) returning * into msg;
-  if not public.carametade_is_pro(me) then
-    update public.user_media_quotas
-      set voice_used = voice_used + case when r.media_kind = 'voice' then 1 else 0 end,
-          photo_used = photo_used + case when r.media_kind = 'photo' then 1 else 0 end,
-          updated_at = now()
-      where user_id = me;
-  end if;
+  update public.user_media_quotas
+    set voice_used = voice_used + case when r.media_kind = 'voice' then 1 else 0 end,
+        photo_used = photo_used + case when r.media_kind = 'photo' then 1 else 0 end,
+        updated_at = now()
+    where user_id = me;
   update public.media_upload_reservations set completed_at = now() where id = r.id;
   return to_jsonb(msg);
 end; $$;
