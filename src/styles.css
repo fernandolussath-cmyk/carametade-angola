@@ -142,3 +142,11 @@
     color: var(--color-foreground);
   }
 }
+
+
+/* Hide the Lovable editor badge in the published app UI. */
+#lovable-badge {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
