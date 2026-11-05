@@ -1252,3 +1252,23 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+---
+
+## Mídia nas conversas e chamadas
+
+- Free: 2 mensagens de voz e 1 fotografia por conta, sem reinício diário ou mensal.
+- Pro/Pro+: mensagens de voz e fotografias ilimitadas.
+- Chamadas de voz e vídeo: apenas quando ambos os participantes têm Pro activo.
+- Os ficheiros são guardados num bucket privado e acessíveis apenas aos participantes da conversa.
+- As chamadas usam WebRTC e sinalização Supabase Realtime.
+
+### TURN para chamadas
+
+A função Supabase `turn-credentials` gera credenciais temporárias Cloudflare TURN. Configurar no Supabase Edge Functions > Secrets:
+
+- `CLOUDFLARE_TURN_KEY_ID`
+- `CLOUDFLARE_TURN_API_TOKEN`
+
+Não colocar estas credenciais no frontend nem no repositório. Sem TURN configurado, o cliente usa STUN como fallback e algumas redes móveis ou NAT restritivos podem impedir a ligação.
