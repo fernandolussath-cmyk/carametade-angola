@@ -91,7 +91,16 @@ function Login() {
 
   return (
     <main className="min-h-screen bg-[#fffaf8] px-4 py-8 text-[#251d20] sm:px-6">
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md items-center justify-center">
+      <div className="mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
+        <aside className="hidden max-w-xl lg:block">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#efd1d9] bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-[.13em] text-[#c84b6c]"><Heart size={14} fill="currentColor"/> Carametade Angola</div>
+          <h1 className="mt-7 text-6xl font-black leading-[.98] tracking-[-.065em] text-[#30232a]">As boas conversas não precisam de acabar.</h1>
+          <p className="mt-6 max-w-lg text-lg leading-8 text-[#786970]">Entra na tua conta para continuares a descobrir pessoas, retomar conversas e construir novas ligações.</p>
+          <div className="mt-9 grid max-w-lg grid-cols-2 gap-3">
+            <div className="rounded-2xl border border-[#eee2e5] bg-white p-4"><Heart className="text-[#d94d70]" size={20}/><p className="mt-3 text-sm font-extrabold text-[#382a31]">Novas ligações</p><p className="mt-1 text-xs leading-5 text-[#887980]">Descobre pessoas e interesses em comum.</p></div>
+            <div className="rounded-2xl border border-[#eee2e5] bg-white p-4"><Mail className="text-[#d94d70]" size={20}/><p className="mt-3 text-sm font-extrabold text-[#382a31]">Conversas privadas</p><p className="mt-1 text-xs leading-5 text-[#887980]">Continua a conversar ao teu ritmo.</p></div>
+          </div>
+        </aside>
         <section className="w-full rounded-[30px] border border-[#eadfe2] bg-white p-6 shadow-[0_20px_70px_rgba(81,50,60,0.10)] sm:p-8">
           <div className="mb-8 flex items-center justify-between">
             <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#6c5f64] hover:text-[#e94b73]"><ArrowLeft size={17} /> Voltar</Link>
