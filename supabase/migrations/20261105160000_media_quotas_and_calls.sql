@@ -220,7 +220,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare me uuid := auth.uid(); conv record; new_call public.calls;
 begin
   if me is null then raise exception 'Sessão necessária'; end if;
-  if not public.carametade_is_pro(me) then raise exception 'PRO_REQUIRED'; end if;
+  if not public.carametade_is_pro(me) or not public.carametade_is_pro(_callee_id) then raise exception 'PRO_REQUIRED'; end if;
   if _call_type not in ('audio','video') then raise exception 'Tipo de chamada inválido'; end if;
   select * into conv from public.conversations where id=_conversation_id;
   if conv.id is null or me not in (conv.user_a,conv.user_b) or _callee_id not in (conv.user_a,conv.user_b) or _callee_id=me then
@@ -238,3 +238,40 @@ revoke all on function public.reserve_conversation_media(uuid,text),
 grant execute on function public.reserve_conversation_media(uuid,text),
   public.send_media_message(uuid,text,integer),public.conversation_media_quota(),
   public.start_call(uuid,uuid,text) to authenticated;
+
+
+-- Call state transitions are performed through checked RPCs, not direct row updates.
+drop policy if exists "Pro participants update calls" on public.calls;
+revoke update on public.calls from authenticated;
+
+create or replace function public.respond_to_call(_call_id uuid, _decision text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); row public.calls;
+begin
+  if me is null then raise exception 'Sessão necessária'; end if;
+  if not public.carametade_is_pro(me) then raise exception 'PRO_REQUIRED'; end if;
+  if _decision not in ('accepted','rejected') then raise exception 'Decisão inválida'; end if;
+  update public.calls set status=_decision,
+    answered_at=case when _decision='accepted' then now() else answered_at end,
+    ended_at=case when _decision='rejected' then now() else ended_at end
+  where id=_call_id and callee_id=me and status='ringing'
+  returning * into row;
+  if row.id is null then raise exception 'Chamada indisponível'; end if;
+  return to_jsonb(row);
+end; $$;
+
+create or replace function public.finish_call(_call_id uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); row public.calls;
+begin
+  if me is null then raise exception 'Sessão necessária'; end if;
+  if not public.carametade_is_pro(me) then raise exception 'PRO_REQUIRED'; end if;
+  update public.calls set status='ended',ended_at=now()
+  where id=_call_id and me in (caller_id,callee_id) and status in ('ringing','accepted')
+  returning * into row;
+  if row.id is null then raise exception 'Chamada indisponível'; end if;
+  return to_jsonb(row);
+end; $$;
+
+revoke all on function public.respond_to_call(uuid,text),public.finish_call(uuid) from public,anon;
+grant execute on function public.respond_to_call(uuid,text),public.finish_call(uuid) to authenticated;
