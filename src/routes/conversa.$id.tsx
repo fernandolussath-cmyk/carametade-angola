@@ -87,7 +87,7 @@ function ConversationPage() {
     const messagesChannel = supabase.channel(`conv-${id}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${id}` }, async (payload) => {
       const row = await signedMessage(payload.new as Msg);
       setMsgs((x) => x.some((y) => y.id === row.id) ? x : [...x, row]);
-      if (row.sender_id !== me) void db.rpc("mark_conversation_read", { _conversation_id: id });
+      void db.rpc("mark_conversation_read", { _conversation_id: id });
       void refreshQuotas();
     }).subscribe();
     return () => { active = false; supabase.removeChannel(messagesChannel); };
