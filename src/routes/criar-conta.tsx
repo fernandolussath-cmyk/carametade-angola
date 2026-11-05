@@ -118,10 +118,21 @@ function CreateAccount() {
 
   return (
     <main className="min-h-screen bg-[#fffaf8] px-5 py-6 text-[#251d20] sm:py-10">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto grid max-w-6xl items-start gap-7 lg:grid-cols-[.82fr_1.18fr] lg:gap-10">
         <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-[#65595e] transition hover:text-[#e94b73]"><ArrowLeft size={17} /> Voltar</Link>
 
-        <div className="mt-6 rounded-[30px] border border-[#eadfe2] bg-white p-6 shadow-[0_20px_70px_rgba(81,50,60,0.10)] sm:p-9">
+        <aside className="rounded-[30px] bg-[#30232a] p-7 text-white shadow-xl shadow-[#39232c]/10 sm:p-9 lg:sticky lg:top-8">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-extrabold uppercase tracking-widest text-[#f5b9c8]"><Heart size={13} fill="currentColor"/> Carametade Angola</span>
+          <h1 className="mt-8 text-4xl font-black leading-[1.05] tracking-[-.05em] sm:text-5xl">Uma nova ligação pode começar aqui.</h1>
+          <p className="mt-5 text-sm leading-7 text-white/70">Cria o teu perfil, descobre pessoas de Angola e começa a conhecer alguém ao teu ritmo.</p>
+          <div className="mt-9 space-y-4">
+            <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 shrink-0 text-[#f3a9bb]" size={19}/><div><p className="text-sm font-extrabold">Um espaço para adultos</p><p className="mt-1 text-xs leading-5 text-white/60">Registo exclusivo para maiores de 18 anos.</p></div></div>
+            <div className="flex items-start gap-3"><Heart className="mt-0.5 shrink-0 text-[#f3a9bb]" size={19}/><div><p className="text-sm font-extrabold">Conhecer sem pressão</p><p className="mt-1 text-xs leading-5 text-white/60">Amizade, conversa e possibilidade de uma relação.</p></div></div>
+            <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 shrink-0 text-[#f3a9bb]" size={19}/><div><p className="text-sm font-extrabold">Privacidade e respeito</p><p className="mt-1 text-xs leading-5 text-white/60">Controla as tuas interacções e protege os teus dados.</p></div></div>
+          </div>
+          <p className="mt-10 border-t border-white/10 pt-5 text-xs leading-5 text-white/45">Não prometemos encontrar a pessoa perfeita. Criamos um espaço para que possas conhecer pessoas reais.</p>
+        </aside>
+        <div className="mt-0 rounded-[30px] border border-[#eadfe2] bg-white p-6 shadow-[0_20px_70px_rgba(81,50,60,0.10)] sm:p-9">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#e94b73] text-white"><Heart size={20} fill="currentColor" /></span>
             <div><p className="text-lg font-black">Carametade</p><p className="text-xs text-[#817478]">Cria a tua conta</p></div>
