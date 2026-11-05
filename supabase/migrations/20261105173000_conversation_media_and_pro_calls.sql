@@ -5,7 +5,9 @@ alter table public.messages
   add column if not exists message_type text not null default 'text',
   add column if not exists media_path text,
   add column if not exists media_duration_seconds integer;
+alter table public.messages drop constraint if exists messages_message_type_check;
 alter table public.messages add constraint messages_message_type_check check (message_type in ('text','voice','photo'));
+alter table public.messages drop constraint if exists messages_media_duration_check;
 alter table public.messages add constraint messages_media_duration_check check (media_duration_seconds is null or media_duration_seconds between 1 and 600);
 
 create or replace function public.enforce_message_rules()
@@ -112,8 +114,11 @@ end; $fn$;
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('conversation-media','conversation-media',false,15728640,array['audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/wav','image/jpeg','image/png','image/webp']::text[])
 on conflict(id) do update set public=false,file_size_limit=15728640,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists conversation_media_read_participants on storage.objects;
 create policy conversation_media_read_participants on storage.objects for select to authenticated using(bucket_id='conversation-media' and exists(select 1 from public.conversations c where c.id=split_part(name,'/',1)::uuid and auth.uid() in(c.user_a,c.user_b)));
+drop policy if exists conversation_media_upload_reserved on storage.objects;
 create policy conversation_media_upload_reserved on storage.objects for insert to authenticated with check(bucket_id='conversation-media' and split_part(name,'/',2)=auth.uid()::text and exists(select 1 from public.media_upload_reservations r where r.id=split_part(name,'/',3)::uuid and r.user_id=auth.uid() and r.conversation_id=split_part(name,'/',1)::uuid and r.status='reserved'));
+drop policy if exists conversation_media_delete_own on storage.objects;
 create policy conversation_media_delete_own on storage.objects for delete to authenticated using(bucket_id='conversation-media' and split_part(name,'/',2)=auth.uid()::text);
 
 drop policy if exists messages_insert_own on public.messages;
@@ -134,8 +139,11 @@ create table if not exists public.call_signals(
 create index if not exists call_signals_call_created_idx on public.call_signals(call_id,created_at);
 alter table public.calls enable row level security;
 alter table public.call_signals enable row level security;
+drop policy if exists calls_select_participants on public.calls;
 create policy calls_select_participants on public.calls for select to authenticated using(auth.uid() in(caller_id,callee_id));
+drop policy if exists call_signals_select_participants on public.call_signals;
 create policy call_signals_select_participants on public.call_signals for select to authenticated using(auth.uid() in(sender_id,recipient_id));
+drop policy if exists call_signals_insert_pro on public.call_signals;
 create policy call_signals_insert_pro on public.call_signals for insert to authenticated with check(sender_id=auth.uid() and public.carametade_is_pro(auth.uid()) and public.carametade_is_pro(recipient_id) and exists(select 1 from public.calls c where c.id=call_id and c.status in('ringing','accepted') and auth.uid() in(c.caller_id,c.callee_id) and recipient_id in(c.caller_id,c.callee_id)));
 
 create or replace function public.start_pro_call(_conversation_id uuid,_call_type text)
