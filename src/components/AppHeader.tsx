@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bell, Compass, Heart, Home, Users, UserRound } from "lucide-react";
-import { MessageNavLink } from "@/components/MessageNavLink";
+import { Bell, Compass, Heart, Home, MessageCircle, Users, UserRound } from "lucide-react";
 
 type Section = "feed" | "descobrir" | "amigos" | "mensagens" | "perfil" | "notificacoes";
 
@@ -8,7 +7,7 @@ const links = [
   { to: "/feed", label: "Início", icon: Home, key: "feed" },
   { to: "/descobrir", label: "Descobrir", icon: Compass, key: "descobrir" },
   { to: "/amigos", label: "Amigos", icon: Users, key: "amigos" },
-  { to: "/mensagens", label: "Mensagens", icon: Heart, key: "mensagens" },
+  { to: "/mensagens", label: "Mensagens", icon: MessageCircle, key: "mensagens" },
   { to: "/notificacoes", label: "Notificações", icon: Bell, key: "notificacoes" },
   { to: "/perfil", label: "O meu perfil", icon: UserRound, key: "perfil" },
 ] as const;
@@ -22,9 +21,7 @@ export function AppHeader({ current }: { current: Section }) {
           <span className="text-[21px] font-black tracking-[-.05em]">carametade<span className="text-[#d94d70]">.</span></span>
         </Link>
         <nav className="flex items-center gap-1">
-          {links.map(({to,label,icon:Icon,key}) => key === "mensagens" ? (
-            <MessageNavLink key={key} active={current === key} compact />
-          ) : (
+          {links.map(({to,label,icon:Icon,key}) => (
             <Link key={key} to={to} className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold transition ${current === key ? "bg-[#fff0f3] text-[#c83f62]" : "text-[#76666d] hover:bg-[#faf3f5] hover:text-[#c83f62]"}`}>
               <Icon size={17}/>{label}
             </Link>
