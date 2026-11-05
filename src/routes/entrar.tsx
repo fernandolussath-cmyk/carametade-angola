@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, Eye, EyeOff, Heart, Loader2, LogIn, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -8,7 +8,6 @@ export const Route = createFileRoute("/entrar")({
 });
 
 function Login() {
-  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -35,19 +34,38 @@ function Login() {
     if (!password) return setError("Introduz a tua palavra-passe.");
 
     setLoading(true);
-    const { data, error: loginError } = await supabase.auth.signInWithPassword({ email: trimmedEmail, password });
-    setLoading(false);
+    try {
+      const { data, error: loginError } = await supabase.auth.signInWithPassword({
+        email: trimmedEmail,
+        password,
+      });
 
-    if (loginError) {
-      const message = loginError.message.toLowerCase();
-      if (message.includes("email not confirmed")) setError("O teu e-mail ainda não foi confirmado. Confirma-o antes de entrar.");
-      else if (message.includes("invalid login credentials")) setError("Os dados de entrada não foram aceites. Podes redefinir a palavra-passe ou entrar pelo link enviado para o teu e-mail.");
-      else setError(loginError.message);
-      return;
+      if (loginError) {
+        const message = loginError.message.toLowerCase();
+        if (message.includes("email not confirmed")) {
+          setError("O teu e-mail ainda não foi confirmado. Confirma-o antes de entrar.");
+        } else if (message.includes("invalid login credentials")) {
+          setError("Os dados de entrada não foram aceites. Podes redefinir a palavra-passe ou entrar pelo link enviado para o teu e-mail.");
+        } else {
+          setError(loginError.message);
+        }
+        return;
+      }
+
+      if (!data.session) {
+        setError("Não foi possível iniciar a sessão. Tenta novamente.");
+        return;
+      }
+
+      // A full document navigation starts the authenticated area with the
+      // persisted Supabase session, avoiding a stale client-side route state.
+      window.location.assign("/feed");
+    } catch (cause) {
+      console.error("Carametade login failed:", cause);
+      setError("Não foi possível concluir a entrada. Verifica a ligação à internet e tenta novamente.");
+    } finally {
+      setLoading(false);
     }
-
-    if (data.session) await navigate({ to: "/feed" });
-    else setError("Não foi possível iniciar a sessão. Tenta novamente.");
   }
 
   async function handleMagicLink() {
