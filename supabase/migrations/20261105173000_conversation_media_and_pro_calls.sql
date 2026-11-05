@@ -80,7 +80,7 @@ returns jsonb language plpgsql security definer set search_path=public as $fn$
 declare me uuid:=auth.uid(); r record; path text; row public.messages;
 begin
  if me is null then raise exception 'Sessão necessária'; end if;
- if _file_name is null or _file_name !~ '^[a-zA-Z0-9_-]{1,80}\\.(webm|ogg|m4a|mp3|wav|jpg|jpeg|png|webp)$' then raise exception 'Nome de ficheiro inválido'; end if;
+ if _file_name is null or _file_name !~ '^[a-zA-Z0-9_-]{1,80}\.(webm|ogg|m4a|mp3|wav|jpg|jpeg|png|webp)$' then raise exception 'Nome de ficheiro inválido'; end if;
  select * into r from public.media_upload_reservations where id=_reservation_id and user_id=me and status='reserved' for update;
  if r.id is null then raise exception 'Reserva inválida ou já utilizada'; end if;
  if r.media_type='voice' and (_duration_seconds is null or _duration_seconds<1 or _duration_seconds>600) then raise exception 'Duração de áudio inválida'; end if;
