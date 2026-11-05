@@ -50,6 +50,9 @@ create table if not exists public.media_upload_reservations(
 create index if not exists media_upload_reservations_user_type_status_idx on public.media_upload_reservations(user_id,media_type,status);
 alter table public.media_upload_reservations enable row level security;
 revoke all on public.media_upload_reservations from anon,authenticated;
+drop policy if exists media_reservations_read_own on public.media_upload_reservations;
+create policy media_reservations_read_own on public.media_upload_reservations for select to authenticated using(user_id=auth.uid());
+grant select on public.media_upload_reservations to authenticated;
 
 create or replace function public.reserve_conversation_media(_conversation_id uuid,_media_type text)
 returns jsonb language plpgsql security definer set search_path=public as $fn$
