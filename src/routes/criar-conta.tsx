@@ -119,7 +119,7 @@ function CreateAccount() {
   return (
     <main className="min-h-screen bg-[#fffaf8] px-5 py-6 text-[#251d20] sm:py-10">
       <div className="mx-auto grid max-w-6xl items-start gap-7 lg:grid-cols-[.82fr_1.18fr] lg:gap-10">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-[#65595e] transition hover:text-[#e94b73]"><ArrowLeft size={17} /> Voltar</Link>
+        <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-[#65595e] transition hover:text-[#e94b73] lg:col-span-2"><ArrowLeft size={17} /> Voltar</Link>
 
         <aside className="rounded-[30px] bg-[#30232a] p-7 text-white shadow-xl shadow-[#39232c]/10 sm:p-9 lg:sticky lg:top-8">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-extrabold uppercase tracking-widest text-[#f5b9c8]"><Heart size={13} fill="currentColor"/> Carametade Angola</span>
