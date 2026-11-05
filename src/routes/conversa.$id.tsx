@@ -176,8 +176,6 @@ function ConversationPage() {
           // The upload helper creates its own reservation; use the already reserved slot below.
           setMediaBusy(true);
           try {
-            const { data: slotInfo } = await db.from("media_upload_reservations").select("conversation_id,user_id,id").eq("id", held).maybeSingle();
-            if (!slotInfo) throw new Error("A reserva de áudio expirou.");
             const prefix = `${id}/${me}/${held}`;
             const fileName = `voice-${Date.now()}.${ext}`;
             const { error: upErr } = await db.storage.from("conversation-media").upload(`${prefix}/${fileName}`, file, { contentType: file.type, upsert: false });
