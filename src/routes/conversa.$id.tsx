@@ -230,13 +230,8 @@ function ConversationPage() {
           for (const candidate of queuedIce.current) await pc.current.addIceCandidate(new RTCIceCandidate(candidate));
           queuedIce.current = [];
           setCallStatus("Chamada ligada.");
-        } else if (signal.signal_type === "offer" && !isCaller && pc.current && !pc.current.currentRemoteDescription) {
-          await pc.current.setRemoteDescription(new RTCSessionDescription(signal.payload));
-          for (const candidate of queuedIce.current) await pc.current.addIceCandidate(new RTCIceCandidate(candidate));
-          queuedIce.current = [];
-          const answer = await pc.current.createAnswer(); await pc.current.setLocalDescription(answer);
-          await db.from("call_signals").insert({ call_id: call.id, sender_id: me, recipient_id: call.caller_id, signal_type: "answer", payload: answer });
-          setCallStatus("A ligar…");
+        } else if (signal.signal_type === "offer" && !isCaller) {
+          // The callee reads the initial offer when accepting the call.
         } else if (signal.signal_type === "ice") {
           const candidate = signal.payload as RTCIceCandidateInit;
           if (pc.current?.remoteDescription) await pc.current.addIceCandidate(new RTCIceCandidate(candidate));
@@ -285,11 +280,16 @@ function ConversationPage() {
       if (responseError) throw responseError;
       setActiveCall(incomingCall); setIncomingCall(null); setCallStatus("A ligar…");
       await setupPeer(incomingCall, false, incomingCall.call_type);
-      const { data: offers } = await db.from("call_signals").select("payload").eq("call_id", incomingCall.id).eq("signal_type", "offer").order("created_at", { ascending: true }).limit(1);
-      if (offers?.[0]?.payload && pc.current && !pc.current.currentRemoteDescription) {
-        await pc.current.setRemoteDescription(new RTCSessionDescription(offers[0].payload));
+      const { data: signals } = await db.from("call_signals").select("signal_type,payload").eq("call_id", incomingCall.id).eq("recipient_id", me).in("signal_type", ["offer","ice"]).order("created_at", { ascending: true });
+      const offer = signals?.find((signal: any) => signal.signal_type === "offer");
+      if (offer?.payload && pc.current && !pc.current.currentRemoteDescription) {
+        await pc.current.setRemoteDescription(new RTCSessionDescription(offer.payload));
+        for (const signal of (signals ?? []).filter((item: any) => item.signal_type === "ice")) await pc.current.addIceCandidate(new RTCIceCandidate(signal.payload));
+        for (const candidate of queuedIce.current) await pc.current.addIceCandidate(new RTCIceCandidate(candidate));
+        queuedIce.current = [];
         const answer = await pc.current.createAnswer(); await pc.current.setLocalDescription(answer);
-        await db.from("call_signals").insert({ call_id: incomingCall.id, sender_id: me, recipient_id: incomingCall.caller_id, signal_type: "answer", payload: answer });
+        const { error: answerError } = await db.from("call_signals").insert({ call_id: incomingCall.id, sender_id: me, recipient_id: incomingCall.caller_id, signal_type: "answer", payload: answer });
+        if (answerError) throw answerError;
       }
     } catch (err) { cleanupCall(); setError(err instanceof Error ? err.message : "Não foi possível atender a chamada."); }
   }
