@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Bell, Heart, Loader2, MessageCircle, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { AppHeader } from "@/components/AppHeader";
 
 export const Route = createFileRoute("/notificacoes")({ component: NotificationsPage });
 type Notification = { id: string; title: string; body: string | null; read_at: string | null; created_at: string; link: string | null };
