@@ -137,6 +137,36 @@ function Index() {
         </div>
       </section>
 
+      <section className="bg-[#fffaf8]">
+        <div className="mx-auto max-w-7xl px-5 py-24 lg:px-10">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div className="max-w-2xl">
+              <p className="text-xs font-black uppercase tracking-[.2em] text-[#d94d70]">Ideias para relações mais saudáveis</p>
+              <h2 className="mt-4 text-4xl font-black tracking-[-.045em] sm:text-5xl">Conhecer também é aprender.</h2>
+              <p className="mt-4 leading-7 text-[#786970]">Reflexões práticas para criar ligações com respeito, clareza e confiança.</p>
+            </div>
+            <Link to="/criar-conta" className="inline-flex items-center gap-2 self-start rounded-full border border-[#e8d9de] bg-white px-5 py-3 text-sm font-extrabold text-[#5d4e55] transition hover:border-[#d94d70] hover:text-[#c83f62] sm:self-auto">Fazer parte da comunidade <ArrowRight size={16}/></Link>
+          </div>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            <article className="rounded-[26px] border border-[#eee2e5] bg-white p-7">
+              <span className="text-xs font-black uppercase tracking-widest text-[#d94d70]">Comunicação</span>
+              <h3 className="mt-4 text-xl font-black leading-snug">Como começar uma conversa sem parecer forçado?</h3>
+              <p className="mt-3 text-sm leading-7 text-[#7c6e74]">Uma boa abordagem nasce da curiosidade genuína. Repara nos interesses da pessoa, faz perguntas abertas e respeita o ritmo da resposta.</p>
+            </article>
+            <article className="rounded-[26px] border border-[#eee2e5] bg-white p-7">
+              <span className="text-xs font-black uppercase tracking-widest text-[#d94d70]">Segurança</span>
+              <h3 className="mt-4 text-xl font-black leading-snug">Cuidados importantes ao conhecer alguém online</h3>
+              <p className="mt-3 text-sm leading-7 text-[#7c6e74]">Protege os teus dados, desconfia de pedidos de dinheiro, confirma a identidade com calma e escolhe locais públicos para um primeiro encontro.</p>
+            </article>
+            <article className="rounded-[26px] border border-[#eee2e5] bg-white p-7">
+              <span className="text-xs font-black uppercase tracking-widest text-[#d94d70]">Compatibilidade</span>
+              <h3 className="mt-4 text-xl font-black leading-snug">O que procurar para além da primeira impressão?</h3>
+              <p className="mt-3 text-sm leading-7 text-[#7c6e74]">Valores, disponibilidade emocional, objectivos e capacidade de diálogo dizem muito mais sobre uma ligação do que uma fotografia isolada.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section className="bg-[#f8e9ed]">
         <div className="mx-auto max-w-5xl px-5 py-20 text-center lg:px-10">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#d94d70] shadow-sm"><Heart size={25} fill="currentColor"/></span>
