@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Heart, Loader2, MessageCircle, Search, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { AppHeader } from "@/components/AppHeader";
 import { LikeButton } from "@/components/LikeButton";
 
 export const Route = createFileRoute("/descobrir")({ component: DiscoverPage });
