@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Heart, Loader2, MessageCircle, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { AppHeader } from "@/components/AppHeader";
 import { MessageNavLink } from "@/components/MessageNavLink";
 
 export const Route = createFileRoute("/mensagens")({ component: MessagesPage });
