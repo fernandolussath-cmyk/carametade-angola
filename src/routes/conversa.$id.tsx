@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2, Send, Mic, Square, ImagePlus, Phone, Video, PhoneOff, PhoneCall, X } from "lucide-react";
+import { ArrowLeft, Loader2, Send, Mic, Square, ImagePlus, Phone, Video, PhoneOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { canSend, getQuota, quotaLabel, sendMessage, type Quota } from "@/lib/social";
 
@@ -12,7 +12,7 @@ type Msg = { id: string; sender_id: string; body: string; created_at: string; me
 type MediaQuota = { pro: boolean; voice_used: number; photo_used: number; voice_limit: number | null; photo_limit: number | null };
 type CallRow = { id: string; conversation_id: string; caller_id: string; callee_id: string; call_type: "audio" | "video"; status: string };
 const db = supabase as any;
-const ICE = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
+const ICE = [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }];
 
 function ConversationPage() {
   const { id } = Route.useParams();
