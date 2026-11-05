@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight, Heart, ShieldCheck, LockKeyhole, MessageCircle,
-  Users, MapPin, CheckCircle2, Sparkles, Search, UserRoundCheck,
+  Users, CheckCircle2, Sparkles, Search, UserRoundCheck,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({ component: Index });
