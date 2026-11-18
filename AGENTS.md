@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Integration tests for social actions must opt into a separate staging backend, use accounts flagged as test data, and remove only records created by the run to protect real user data.

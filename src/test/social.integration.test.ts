@@ -21,7 +21,7 @@ const stagingHost = (() => {
   }
 })();
 
-if (hasConfig && stagingHost === "dzoespmocecwljecbdgx.supabase.co") {
+if (hasConfig && ["dzoespmocecwljecbdgx.supabase.co", "mjgilxngkqucsupurldn.supabase.co"].includes(stagingHost)) {
   throw new Error("Os testes de integração só podem correr num backend de staging.");
 }
 
