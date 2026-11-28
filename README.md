@@ -1,39 +1,35 @@
-# Carametade Angola 🇦🇴
+# Carametade Angola
 
-> A platform concept for helping adults in Angola discover meaningful connections.
+> **Product concept:** a relationship platform built around the Angolan context.
 
-Carametade is a relationship-platform project focused on Angola, designed around profile discovery, mutual likes, matches and private conversations.
+Carametade is a digital product concept for adults in Angola, intended to make it easier to discover compatible people and build meaningful connections through a mobile-first experience.
 
-## Product vision
+## Vision
 
-Build an approachable, mobile-first experience for adults (18+) in Angola, with location context based on provinces and municipalities and an emphasis on privacy and user safety.
+Create a locally relevant platform that considers Angola's geography, language and social context while prioritizing privacy, consent and safer interactions.
 
-## Planned product areas
+## Product scope
 
-- User accounts and profile management
-- Discovery and preference filters
+- Account creation and profile management
+- Profile discovery and preference filters
 - Likes and mutual matches
-- Private messaging after a match
-- Blocking and reporting
+- Conversations and messaging
+- Blocking and user reporting
 - Notifications
-- Premium subscription tiers and visibility features
-- Administrative moderation tools
+- Potential premium features
+- Moderation and administration tools
 
-> **Project status:** This README describes the product scope. It does not claim every listed feature is implemented or production-ready. Confirm feature availability in the current application before relying on it.
+**Status:** The items above describe the product direction, not a guarantee that every feature is implemented or ready for production. Validate features in the current build.
 
-## Localization
+## Designed for Angola
 
-- Country: Angola
-- Language: Portuguese
-- Currency: Angolan kwanza (Kz)
-- Geographic structure: province and municipality
-- Audience: adults aged 18 and over
+- **Market:** Angola
+- **Language:** Portuguese
+- **Geography:** provinces and municipalities
+- **Currency context:** Angolan kwanza (Kz)
+- **Audience:** adults (18+)
 
-## Technology
-
-The repository contains the application source. Verify the current dependency manifest and configuration for the authoritative technology list.
-
-## Run locally
+## Development
 
 Prerequisites: Node.js and npm.
 
@@ -44,25 +40,21 @@ npm install
 npm run dev
 ```
 
-Check the project's scripts and environment configuration before running or deploying.
+Check the package scripts and environment configuration for the current supported commands.
 
-## Security and privacy principles
+## Privacy and safety principles
 
-- Do not expose precise location or sensitive profile information.
-- Enforce authorization in the backend, not only in the UI.
-- Keep secrets out of source control.
-- Provide blocking, reporting and account-management mechanisms as they are implemented.
-- Never represent test accounts or simulated data as real users.
+- Avoid exposing precise location or sensitive personal information.
+- Enforce access control and authorization server-side.
+- Keep credentials and secrets outside source control.
+- Provide blocking, reporting and moderation workflows.
+- Clearly distinguish test data from real user data.
 
 ## Roadmap
 
-- [ ] Verify and document implemented functionality
-- [ ] Add screenshots and demo links
-- [ ] Document application architecture
-- [ ] Document environment variables
-- [ ] Add automated tests
-- [ ] Review privacy, authorization and moderation controls
+- [ ] Document implemented features and architecture
+- [ ] Add approved screenshots and demo link
+- [ ] Document configuration and environment variables
+- [ ] Add automated testing
+- [ ] Review privacy, security and abuse-prevention controls
 
-## Development
-
-Contributions and feedback are welcome as the project evolves.
